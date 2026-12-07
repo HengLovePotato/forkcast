@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { config, SESSION_COOKIE } from '../config';
 import { getSessionUser, type PublicUser } from '../services/auth.service';
-import { AppError, badRequest, forbidden, unauthenticated, validationFailed } from './errors';
+import { AppError, badRequest, forbidden, notFound, unauthenticated, validationFailed } from './errors';
 
 export interface AuthedContext<P> {
   req: NextRequest;
@@ -158,4 +158,12 @@ export function clientIp(req: NextRequest): string {
     req.headers.get('x-real-ip') ||
     'local'
   );
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Path ids that aren't UUIDs can't exist, so they answer 404 like any unknown id. */
+export function parseId(value: string, what = 'Resource'): string {
+  if (!UUID_RE.test(value)) throw notFound(what);
+  return value.toLowerCase();
 }
