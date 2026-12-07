@@ -42,7 +42,12 @@ async function issueSession(userId: string, userAgent?: string | null): Promise<
   const expiresAt = new Date(Date.now() + config.sessionTtlDays * DAY_MS);
   await getDb()
     .insert(sessions)
-    .values({ userId, tokenHash: hashToken(token), expiresAt, userAgent: userAgent?.slice(0, 200) ?? null });
+    .values({
+      userId,
+      tokenHash: hashToken(token),
+      expiresAt,
+      userAgent: userAgent?.slice(0, 200) ?? null,
+    });
   return { token, expiresAt };
 }
 
@@ -84,7 +89,9 @@ export async function login(
 }
 
 export async function logout(token: string): Promise<void> {
-  await getDb().delete(sessions).where(eq(sessions.tokenHash, hashToken(token)));
+  await getDb()
+    .delete(sessions)
+    .where(eq(sessions.tokenHash, hashToken(token)));
 }
 
 export interface SessionLookup {
@@ -99,7 +106,10 @@ export interface SessionLookup {
  * Resolve a session token to its user. Sessions slide: when less than half of the
  * lifetime is left, the expiry is pushed out again.
  */
-export async function getSessionUser(token: string | undefined, { renew = true } = {}): Promise<SessionLookup | null> {
+export async function getSessionUser(
+  token: string | undefined,
+  { renew = true } = {},
+): Promise<SessionLookup | null> {
   if (!token || token.length > 200) return null;
   const db = getDb();
   const now = new Date();
@@ -120,14 +130,20 @@ export async function getSessionUser(token: string | undefined, { renew = true }
   };
   if (renew && row.session.expiresAt.getTime() - now.getTime() < ttl / 2) {
     const renewedUntil = new Date(now.getTime() + ttl);
-    await db.update(sessions).set({ expiresAt: renewedUntil }).where(eq(sessions.id, row.session.id));
+    await db
+      .update(sessions)
+      .set({ expiresAt: renewedUntil })
+      .where(eq(sessions.id, row.session.id));
     result.expiresAt = renewedUntil;
     result.renewedUntil = renewedUntil;
   }
   return result;
 }
 
-export async function updateProfile(userId: string, input: UpdateProfileInput): Promise<PublicUser> {
+export async function updateProfile(
+  userId: string,
+  input: UpdateProfileInput,
+): Promise<PublicUser> {
   const [user] = await getDb().update(users).set(input).where(eq(users.id, userId)).returning();
   if (!user) throw notFound('User');
   return toPublicUser(user);
@@ -149,6 +165,8 @@ export async function changePassword(
   const passwordHash = await hashPassword(newPassword);
   await db.transaction(async (tx) => {
     await tx.update(users).set({ passwordHash }).where(eq(users.id, userId));
-    await tx.delete(sessions).where(and(eq(sessions.userId, userId), ne(sessions.id, currentSessionId)));
+    await tx
+      .delete(sessions)
+      .where(and(eq(sessions.userId, userId), ne(sessions.id, currentSessionId)));
   });
 }

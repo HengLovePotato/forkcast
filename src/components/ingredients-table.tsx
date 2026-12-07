@@ -30,21 +30,21 @@ export function IngredientsTable({ ingredients }: { ingredients: IngredientRowDa
 
   return (
     <div className="card overflow-x-auto">
-      <p className="mb-3 text-sm text-muted">
-        <strong className="text-ink">Staples</strong> (salt, oil, spices you always have) are left off generated shopping lists.
-        The aisle decides where an item sits on the list.
+      <p className="text-muted mb-3 text-sm">
+        <strong className="text-ink">Staples</strong> (salt, oil, spices you always have) are left
+        off generated shopping lists. The aisle decides where an item sits on the list.
       </p>
-      {error ? <p className="mb-2 text-sm text-danger">{error}</p> : null}
+      {error ? <p className="text-danger mb-2 text-sm">{error}</p> : null}
       <table className="w-full min-w-[32rem] text-sm">
         <thead>
-          <tr className="border-b border-line text-left text-xs tracking-wide text-muted uppercase">
+          <tr className="border-line text-muted border-b text-left text-xs tracking-wide uppercase">
             <th className="py-2 font-semibold">Ingredient</th>
             <th className="py-2 font-semibold">Aisle</th>
             <th className="py-2 text-center font-semibold">Staple</th>
             <th className="py-2 text-right font-semibold">Recipes</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody className="divide-line divide-y">
           {ingredients.map((i) => (
             <tr key={i.id}>
               <td className="py-2 font-medium">{i.name}</td>
@@ -71,7 +71,7 @@ export function IngredientsTable({ ingredients }: { ingredients: IngredientRowDa
                   onChange={(e) => patch(i.id, { isStaple: e.target.checked })}
                 />
               </td>
-              <td className="py-2 text-right text-muted tabular-nums">{i.recipeCount}</td>
+              <td className="text-muted py-2 text-right tabular-nums">{i.recipeCount}</td>
             </tr>
           ))}
         </tbody>

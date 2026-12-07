@@ -37,13 +37,15 @@ export default async function Landing() {
       </header>
 
       <section className="py-16 sm:py-24">
-        <p className="chip mb-4 border-accent/30 bg-accent-soft text-accent">Meal planning without the spreadsheet</p>
+        <p className="chip border-accent/30 bg-accent-soft text-accent mb-4">
+          Meal planning without the spreadsheet
+        </p>
         <h1 className="max-w-3xl text-4xl leading-tight font-semibold sm:text-6xl">
           Know what&rsquo;s for dinner. Buy only what you need.
         </h1>
-        <p className="mt-5 max-w-2xl text-lg text-muted">
-          Forkcast turns your recipes into a weekly plan, scales them to the people at the table and builds one
-          shopping list grouped by aisle — minus everything already in your cupboard.
+        <p className="text-muted mt-5 max-w-2xl text-lg">
+          Forkcast turns your recipes into a weekly plan, scales them to the people at the table and
+          builds one shopping list grouped by aisle — minus everything already in your cupboard.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/register" className="btn-primary px-5 py-2.5 text-base">
@@ -53,9 +55,9 @@ export default async function Landing() {
             Try the demo
           </Link>
         </div>
-        <p className="mt-3 text-sm text-muted">
-          Demo: <code className="rounded bg-surface-2 px-1">demo@forkcast.app</code> /{' '}
-          <code className="rounded bg-surface-2 px-1">forkcast-demo</code>
+        <p className="text-muted mt-3 text-sm">
+          Demo: <code className="bg-surface-2 rounded px-1">demo@forkcast.app</code> /{' '}
+          <code className="bg-surface-2 rounded px-1">forkcast-demo</code>
         </p>
       </section>
 
@@ -63,12 +65,12 @@ export default async function Landing() {
         {FEATURES.map((f) => (
           <article key={f.title} className="card">
             <h2 className="text-xl font-semibold">{f.title}</h2>
-            <p className="mt-2 text-sm text-muted">{f.body}</p>
+            <p className="text-muted mt-2 text-sm">{f.body}</p>
           </article>
         ))}
       </section>
 
-      <footer className="mt-auto border-t border-line pt-4 text-xs text-muted">
+      <footer className="border-line text-muted mt-auto border-t pt-4 text-xs">
         Open source under the MIT licence.
       </footer>
     </main>

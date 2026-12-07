@@ -42,7 +42,10 @@ describe('AuthForm', () => {
   });
 
   it('shows the server message on failure', async () => {
-    mockFetch({ status: 401, body: { error: { code: 'UNAUTHENTICATED', message: 'Email or password is incorrect.' } } });
+    mockFetch({
+      status: 401,
+      body: { error: { code: 'UNAUTHENTICATED', message: 'Email or password is incorrect.' } },
+    });
     render(<AuthForm mode="login" />);
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.co');
     await userEvent.type(screen.getByLabelText('Password'), 'wrong-pass');

@@ -8,7 +8,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
     <>
       <AuthForm mode="login" next={typeof next === 'string' ? next : null} />
-      <p className="mt-4 rounded-lg bg-surface-2 px-3 py-2 text-xs text-muted">
+      <p className="bg-surface-2 text-muted mt-4 rounded-lg px-3 py-2 text-xs">
         Demo account: <strong>demo@forkcast.app</strong> / <strong>forkcast-demo</strong>
       </p>
     </>

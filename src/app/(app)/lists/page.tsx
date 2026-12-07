@@ -25,7 +25,7 @@ export default async function ListsPage() {
           <ul className="grid gap-3 sm:grid-cols-2">
             {lists.map((l) => (
               <li key={l.id}>
-                <Link href={`/lists/${l.id}`} className="card block hover:border-accent/50">
+                <Link href={`/lists/${l.id}`} className="card hover:border-accent/50 block">
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="text-lg font-semibold">{l.name}</h2>
                     <span
@@ -34,7 +34,7 @@ export default async function ListsPage() {
                       {l.status === 'active' ? 'Active' : 'Done'}
                     </span>
                   </div>
-                  <p className="mb-2 text-xs text-muted">
+                  <p className="text-muted mb-2 text-xs">
                     {formatRange(l.startDate, l.endDate)} · {l.checkedCount}/{l.itemCount} items
                   </p>
                   <Progress value={l.checkedCount} max={l.itemCount} label={`${l.name} progress`} />

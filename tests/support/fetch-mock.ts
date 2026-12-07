@@ -18,7 +18,11 @@ export function mockFetch(...replies: Reply[]) {
     fn,
     call(i: number) {
       const [url, init] = fn.mock.calls[i]!;
-      return { url, method: init?.method, body: init?.body ? JSON.parse(String(init.body)) : undefined };
+      return {
+        url,
+        method: init?.method,
+        body: init?.body ? JSON.parse(String(init.body)) : undefined,
+      };
     },
   };
 }

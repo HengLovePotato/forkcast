@@ -65,7 +65,7 @@ export function AddMealForm({
   const id = (name: string) => `${name}-${recipeId ?? date}`;
 
   if (!recipeId && recipes.length === 0) {
-    return <p className="text-xs text-muted">Add a recipe first, then plan it here.</p>;
+    return <p className="text-muted text-xs">Add a recipe first, then plan it here.</p>;
   }
 
   return (
@@ -92,7 +92,14 @@ export function AddMealForm({
           <label htmlFor={id('date')} className="label">
             Day
           </label>
-          <input id={id('date')} name="date" type="date" className="input" defaultValue={date} required />
+          <input
+            id={id('date')}
+            name="date"
+            type="date"
+            className="input"
+            defaultValue={date}
+            required
+          />
         </div>
       ) : null}
       <div className="grid grid-cols-2 gap-2">
@@ -128,13 +135,19 @@ export function AddMealForm({
         <label htmlFor={id('note')} className="label">
           Note <span className="font-normal normal-case">(optional)</span>
         </label>
-        <input id={id('note')} name="note" className="input" maxLength={200} placeholder="e.g. double the chilli" />
+        <input
+          id={id('note')}
+          name="note"
+          className="input"
+          maxLength={200}
+          placeholder="e.g. double the chilli"
+        />
       </div>
       <button type="submit" className="btn-primary w-full" disabled={busy}>
         {busy ? 'Adding…' : 'Add to plan'}
       </button>
-      {error ? <p className="text-xs text-danger">{error}</p> : null}
-      {saved && recipeId ? <p className="text-xs text-herb">Added to your plan.</p> : null}
+      {error ? <p className="text-danger text-xs">{error}</p> : null}
+      {saved && recipeId ? <p className="text-herb text-xs">Added to your plan.</p> : null}
     </form>
   );
 }

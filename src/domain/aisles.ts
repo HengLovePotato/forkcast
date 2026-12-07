@@ -28,8 +28,14 @@ export const AISLE_LABELS: Record<Aisle, string> = {
 };
 
 const OVERRIDES: Array<[RegExp, Aisle]> = [
-  [/\b(bell peppers?|sweet potato(es)?|spring onions?|bean sprouts?|green beans?|eggplants?)\b/, 'produce'],
-  [/\b(stock|broth|sauce|paste|coconut milk|peanut butter|chickpeas?|kidney beans?|black beans?)\b/, 'pantry'],
+  [
+    /\b(bell peppers?|sweet potato(es)?|spring onions?|bean sprouts?|green beans?|eggplants?)\b/,
+    'produce',
+  ],
+  [
+    /\b(stock|broth|sauce|paste|coconut milk|peanut butter|chickpeas?|kidney beans?|black beans?)\b/,
+    'pantry',
+  ],
   [/\b(ice cream|frozen)\b/, 'frozen'],
 ];
 
@@ -80,12 +86,38 @@ const KEYWORDS: Array<[Aisle, string[]]> = [
   ],
   [
     'dairy_eggs',
-    ['milk', 'egg', 'butter', 'cheese', 'yogurt', 'yoghurt', 'cream', 'feta', 'parmesan', 'mozzarella', 'hummus', 'tofu'],
+    [
+      'milk',
+      'egg',
+      'butter',
+      'cheese',
+      'yogurt',
+      'yoghurt',
+      'cream',
+      'feta',
+      'parmesan',
+      'mozzarella',
+      'hummus',
+      'tofu',
+    ],
   ],
   ['bakery', ['bread', 'tortilla', 'wrap', 'pita', 'bun', 'bagel', 'baguette', 'naan']],
   ['frozen', ['peas', 'edamame']],
   ['drinks', ['juice', 'coffee', 'tea', 'soda', 'wine', 'beer', 'water']],
-  ['household', ['foil', 'paper towel', 'kitchen paper', 'kitchen roll', 'cling film', 'bin bag', 'detergent', 'soap', 'baking paper']],
+  [
+    'household',
+    [
+      'foil',
+      'paper towel',
+      'kitchen paper',
+      'kitchen roll',
+      'cling film',
+      'bin bag',
+      'detergent',
+      'soap',
+      'baking paper',
+    ],
+  ],
   [
     'pantry',
     [

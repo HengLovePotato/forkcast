@@ -57,7 +57,10 @@ export async function listRecipes(
       and(
         eq(recipes.userId, userId),
         q
-          ? or(ilike(recipes.title, `%${escapeLike(q)}%`), ilike(recipes.description, `%${escapeLike(q)}%`))
+          ? or(
+              ilike(recipes.title, `%${escapeLike(q)}%`),
+              ilike(recipes.description, `%${escapeLike(q)}%`),
+            )
           : undefined,
         filter.tag ? arrayContains(recipes.tags, [filter.tag]) : undefined,
         filter.favorite ? eq(recipes.isFavorite, true) : undefined,
@@ -70,7 +73,9 @@ export async function listRecipes(
     description: r.description,
     servings: r.servings,
     totalMinutes:
-      r.prepMinutes === null && r.cookMinutes === null ? null : (r.prepMinutes ?? 0) + (r.cookMinutes ?? 0),
+      r.prepMinutes === null && r.cookMinutes === null
+        ? null
+        : (r.prepMinutes ?? 0) + (r.cookMinutes ?? 0),
     tags: r.tags,
     isFavorite: r.isFavorite,
     ingredientCount,
@@ -86,7 +91,10 @@ export async function listTags(userId: string): Promise<string[]> {
   return rows.map((r) => r.tag).sort();
 }
 
-export async function loadRecipeLines(tx: Executor, recipeIds: string[]): Promise<Map<string, RecipeLine[]>> {
+export async function loadRecipeLines(
+  tx: Executor,
+  recipeIds: string[],
+): Promise<Map<string, RecipeLine[]>> {
   const result = new Map<string, RecipeLine[]>();
   if (recipeIds.length === 0) return result;
   const rows = await tx
@@ -124,7 +132,12 @@ export async function getRecipe(userId: string, id: string): Promise<RecipeDetai
   return { ...recipe, ingredients: lines.get(id) ?? [] };
 }
 
-async function writeLines(tx: Executor, userId: string, recipeId: string, lines: IngredientLineInput[]) {
+async function writeLines(
+  tx: Executor,
+  userId: string,
+  recipeId: string,
+  lines: IngredientLineInput[],
+) {
   const byKey = await findOrCreateIngredients(
     tx,
     userId,
@@ -156,7 +169,11 @@ export async function createRecipe(userId: string, input: RecipeInput): Promise<
   return getRecipe(userId, id);
 }
 
-export async function updateRecipe(userId: string, id: string, patch: RecipePatch): Promise<RecipeDetail> {
+export async function updateRecipe(
+  userId: string,
+  id: string,
+  patch: RecipePatch,
+): Promise<RecipeDetail> {
   const { ingredients: lines, ...fields } = patch;
   await getDb().transaction(async (tx) => {
     const [row] = await tx

@@ -34,5 +34,8 @@ export const curry = {
 export async function createRecipe(client: ApiClient, body: Record<string, unknown> = pancakes) {
   const res = await client.post(recipes.POST, '/api/v1/recipes', { body });
   if (res.status !== 201) throw new Error(`create recipe failed: ${JSON.stringify(res.body)}`);
-  return res.body.recipe as { id: string; ingredients: Array<{ ingredientId: string; name: string }> };
+  return res.body.recipe as {
+    id: string;
+    ingredients: Array<{ ingredientId: string; name: string }>;
+  };
 }

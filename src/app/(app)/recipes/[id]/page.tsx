@@ -29,9 +29,12 @@ export default async function RecipePage({ params, searchParams }: PageProps<'/r
     (m) => m.recipe.id === recipe.id && m.status === 'planned',
   );
   const requested = Number(sp.servings);
-  const initialServings = Number.isInteger(requested) && requested >= 1 && requested <= 50 ? requested : undefined;
+  const initialServings =
+    Number.isInteger(requested) && requested >= 1 && requested <= 50 ? requested : undefined;
   const total =
-    recipe.prepMinutes === null && recipe.cookMinutes === null ? null : (recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0);
+    recipe.prepMinutes === null && recipe.cookMinutes === null
+      ? null
+      : (recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0);
 
   return (
     <>
@@ -43,8 +46,8 @@ export default async function RecipePage({ params, searchParams }: PageProps<'/r
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-3xl font-semibold sm:text-4xl">{recipe.title}</h1>
-          {recipe.description ? <p className="mt-1 text-muted">{recipe.description}</p> : null}
-          <p className="mt-2 flex flex-wrap gap-x-3 text-sm text-muted">
+          {recipe.description ? <p className="text-muted mt-1">{recipe.description}</p> : null}
+          <p className="text-muted mt-2 flex flex-wrap gap-x-3 text-sm">
             <span>Serves {recipe.servings}</span>
             {recipe.prepMinutes ? <span>Prep {formatMinutes(recipe.prepMinutes)}</span> : null}
             {recipe.cookMinutes ? <span>Cook {formatMinutes(recipe.cookMinutes)}</span> : null}
@@ -53,7 +56,11 @@ export default async function RecipePage({ params, searchParams }: PageProps<'/r
           {recipe.tags.length ? (
             <div className="mt-2 flex flex-wrap gap-1">
               {recipe.tags.map((t) => (
-                <Link key={t} href={`/recipes?tag=${encodeURIComponent(t)}`} className="chip hover:text-ink">
+                <Link
+                  key={t}
+                  href={`/recipes?tag=${encodeURIComponent(t)}`}
+                  className="chip hover:text-ink"
+                >
                   #{t}
                 </Link>
               ))}
@@ -71,16 +78,27 @@ export default async function RecipePage({ params, searchParams }: PageProps<'/r
 
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="card lg:col-span-2">
-          <RecipeScaler servings={recipe.servings} initialServings={initialServings} lines={recipe.ingredients} />
+          <RecipeScaler
+            servings={recipe.servings}
+            initialServings={initialServings}
+            lines={recipe.ingredients}
+          />
           {recipe.instructions ? (
             <>
               <h2 className="mt-6 text-xl font-semibold">Method</h2>
-              <div className="mt-2 text-[15px] leading-relaxed whitespace-pre-line">{recipe.instructions}</div>
+              <div className="mt-2 text-[15px] leading-relaxed whitespace-pre-line">
+                {recipe.instructions}
+              </div>
             </>
           ) : null}
           {recipe.sourceUrl ? (
             <p className="mt-4 text-sm">
-              <a href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-accent underline">
+              <a
+                href={recipe.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent underline"
+              >
                 Original recipe ↗
               </a>
             </p>
@@ -106,7 +124,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<'/r
               On the plan
             </h2>
             {upcoming.length === 0 ? (
-              <p className="mt-2 text-sm text-muted">Not planned in the next two months.</p>
+              <p className="text-muted mt-2 text-sm">Not planned in the next two months.</p>
             ) : (
               <ul className="mt-2 space-y-1 text-sm">
                 {upcoming.map((m) => (

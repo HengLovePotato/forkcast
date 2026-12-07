@@ -40,7 +40,9 @@ export async function listPantry(userId: string): Promise<PantryView[]> {
     .innerJoin(ingredients, eq(ingredients.id, pantryItems.ingredientId))
     .where(eq(pantryItems.userId, userId))
     .orderBy(asc(ingredients.nameKey));
-  return rows.sort((a, b) => aisleRank(a.aisle) - aisleRank(b.aisle) || a.name.localeCompare(b.name));
+  return rows.sort(
+    (a, b) => aisleRank(a.aisle) - aisleRank(b.aisle) || a.name.localeCompare(b.name),
+  );
 }
 
 async function getItem(userId: string, id: string): Promise<PantryView> {
@@ -54,7 +56,10 @@ async function getItem(userId: string, id: string): Promise<PantryView> {
 }
 
 /** Set the stock of an ingredient (by name), creating the ingredient if needed. */
-export async function upsertPantryItem(userId: string, input: PantryUpsertInput): Promise<PantryView> {
+export async function upsertPantryItem(
+  userId: string,
+  input: PantryUpsertInput,
+): Promise<PantryView> {
   const id = await getDb().transaction(async (tx) => {
     const ing = (await findOrCreateIngredients(tx, userId, [input.name])).get(nameKey(input.name))!;
     const [row] = await tx
@@ -68,7 +73,12 @@ export async function upsertPantryItem(userId: string, input: PantryUpsertInput)
       })
       .onConflictDoUpdate({
         target: [pantryItems.userId, pantryItems.ingredientId],
-        set: { quantity: input.quantity, unit: input.unit, bestBefore: input.bestBefore, updatedAt: new Date() },
+        set: {
+          quantity: input.quantity,
+          unit: input.unit,
+          bestBefore: input.bestBefore,
+          updatedAt: new Date(),
+        },
       })
       .returning({ id: pantryItems.id });
     return row!.id;
@@ -76,7 +86,11 @@ export async function upsertPantryItem(userId: string, input: PantryUpsertInput)
   return getItem(userId, id);
 }
 
-export async function updatePantryItem(userId: string, id: string, patch: PantryPatch): Promise<PantryView> {
+export async function updatePantryItem(
+  userId: string,
+  id: string,
+  patch: PantryPatch,
+): Promise<PantryView> {
   const updated = await getDb()
     .update(pantryItems)
     .set({ ...patch, updatedAt: new Date() })

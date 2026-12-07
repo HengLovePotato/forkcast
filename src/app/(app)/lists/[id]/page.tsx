@@ -42,7 +42,11 @@ export default async function ListPage({ params }: PageProps<'/lists/[id]'>) {
       />
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <ShoppingListView listId={list.id} items={list.items} readOnly={list.status !== 'active'} />
+          <ShoppingListView
+            listId={list.id}
+            items={list.items}
+            readOnly={list.status !== 'active'}
+          />
         </div>
         <aside className="space-y-4">
           <section className="card" aria-labelledby="covered">
@@ -50,7 +54,9 @@ export default async function ListPage({ params }: PageProps<'/lists/[id]'>) {
               Already in your pantry
             </h2>
             {summary.coveredByPantry.length === 0 ? (
-              <p className="mt-1 text-sm text-muted">Nothing on this plan was fully covered by stock.</p>
+              <p className="text-muted mt-1 text-sm">
+                Nothing on this plan was fully covered by stock.
+              </p>
             ) : (
               <ul className="mt-2 space-y-1 text-sm">
                 {summary.coveredByPantry.map((c) => (
@@ -67,11 +73,14 @@ export default async function ListPage({ params }: PageProps<'/lists/[id]'>) {
               Staples skipped
             </h2>
             {summary.staplesSkipped.length === 0 ? (
-              <p className="mt-1 text-sm text-muted">No staples needed.</p>
+              <p className="text-muted mt-1 text-sm">No staples needed.</p>
             ) : (
-              <p className="mt-1 text-sm text-muted">{summary.staplesSkipped.join(', ')}</p>
+              <p className="text-muted mt-1 text-sm">{summary.staplesSkipped.join(', ')}</p>
             )}
-            <Link href="/pantry?tab=ingredients" className="mt-2 inline-block text-xs font-semibold text-accent">
+            <Link
+              href="/pantry?tab=ingredients"
+              className="text-accent mt-2 inline-block text-xs font-semibold"
+            >
               Manage staples
             </Link>
           </section>

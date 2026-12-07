@@ -14,7 +14,11 @@ describe('auth API', () => {
     const client = new ApiClient();
     const res = await client.post(register.POST, '/api/v1/auth/register', { body: creds });
     expect(res.status).toBe(201);
-    expect(res.body.user).toMatchObject({ name: 'Maya', email: 'maya@example.com', householdSize: 2 });
+    expect(res.body.user).toMatchObject({
+      name: 'Maya',
+      email: 'maya@example.com',
+      householdSize: 2,
+    });
     expect(res.body.user.passwordHash).toBeUndefined();
     expect(res.setCookie).toMatch(/fc_session=.+; Path=\/; Expires=.+; HttpOnly; SameSite=lax/i);
 
@@ -39,7 +43,11 @@ describe('auth API', () => {
     });
     expect(res.status).toBe(422);
     expect(res.body.error.code).toBe('VALIDATION_FAILED');
-    expect(Object.keys(res.body.error.details.fieldErrors).sort()).toEqual(['email', 'name', 'password']);
+    expect(Object.keys(res.body.error.details.fieldErrors).sort()).toEqual([
+      'email',
+      'name',
+      'password',
+    ]);
   });
 
   it('answers 400 for malformed JSON', async () => {
@@ -124,8 +132,14 @@ describe('auth API', () => {
       body: { householdSize: 4, weekStartsOn: 0, timeZone: 'Europe/London' },
     });
     expect(res.status).toBe(200);
-    expect(res.body.user).toMatchObject({ householdSize: 4, weekStartsOn: 0, timeZone: 'Europe/London' });
-    const bad = await client.patch(me.PATCH, '/api/v1/auth/me', { body: { timeZone: 'Mars/Base' } });
+    expect(res.body.user).toMatchObject({
+      householdSize: 4,
+      weekStartsOn: 0,
+      timeZone: 'Europe/London',
+    });
+    const bad = await client.patch(me.PATCH, '/api/v1/auth/me', {
+      body: { timeZone: 'Mars/Base' },
+    });
     expect(bad.status).toBe(422);
   });
 

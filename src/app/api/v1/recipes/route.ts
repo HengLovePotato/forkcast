@@ -4,7 +4,9 @@ import * as recipes from '@/server/services/recipe.service';
 
 export const GET = authedRoute(async ({ req, user }) => {
   const q = readQuery(req, recipeQuerySchema);
-  return ok({ recipes: await recipes.listRecipes(user.id, { ...q, favorite: q.favorite === 'true' }) });
+  return ok({
+    recipes: await recipes.listRecipes(user.id, { ...q, favorite: q.favorite === 'true' }),
+  });
 });
 
 export const POST = authedRoute(async ({ req, user }) => {

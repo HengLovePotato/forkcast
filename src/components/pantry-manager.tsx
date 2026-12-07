@@ -18,9 +18,10 @@ export interface PantryRowData {
 }
 
 function BestBefore({ date, today }: { date: string | null; today: string }) {
-  if (!date) return <span className="text-xs text-muted">—</span>;
+  if (!date) return <span className="text-muted text-xs">—</span>;
   const days = daysBetween(today, date);
-  const tone = days < 0 ? 'bg-danger-soft text-danger' : days <= 3 ? 'bg-amber-soft text-amber' : 'text-muted';
+  const tone =
+    days < 0 ? 'bg-danger-soft text-danger' : days <= 3 ? 'bg-amber-soft text-amber' : 'text-muted';
   const label = days < 0 ? 'expired' : days === 0 ? 'today' : days <= 3 ? `${days}d left` : date;
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>{label}</span>;
 }
@@ -45,11 +46,15 @@ function PantryRow({ item, today }: { item: PantryRowData; today: string }) {
   }
 
   return (
-    <li className={`grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 py-2.5 sm:grid-cols-[1fr_9rem_6rem_auto] ${item.quantity === 0 ? 'opacity-60' : ''}`}>
+    <li
+      className={`grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 py-2.5 sm:grid-cols-[1fr_9rem_6rem_auto] ${item.quantity === 0 ? 'opacity-60' : ''}`}
+    >
       <span className="min-w-0">
         <span className="font-medium">{item.name}</span>
-        {item.quantity === 0 ? <span className="ml-2 text-xs text-muted">used up</span> : null}
-        <span className="block text-xs text-muted sm:hidden">{formatAmount(item.quantity, item.unit)}</span>
+        {item.quantity === 0 ? <span className="text-muted ml-2 text-xs">used up</span> : null}
+        <span className="text-muted block text-xs sm:hidden">
+          {formatAmount(item.quantity, item.unit)}
+        </span>
       </span>
       <form
         className="col-span-2 flex items-center gap-1 sm:col-span-1"
@@ -67,7 +72,7 @@ function PantryRow({ item, today }: { item: PantryRowData; today: string }) {
           value={qty}
           onChange={(e) => setQty(e.target.value)}
         />
-        <span className="w-10 text-xs text-muted">{UNIT_LABELS[item.unit]}</span>
+        <span className="text-muted w-10 text-xs">{UNIT_LABELS[item.unit]}</span>
         {qty !== String(item.quantity) ? (
           <button className="btn-secondary px-2 py-1 text-xs" disabled={busy}>
             Save
@@ -95,7 +100,7 @@ function PantryRow({ item, today }: { item: PantryRowData; today: string }) {
       >
         Remove
       </button>
-      {error ? <p className="col-span-full text-xs text-danger">{error}</p> : null}
+      {error ? <p className="text-danger col-span-full text-xs">{error}</p> : null}
     </li>
   );
 }
@@ -142,12 +147,23 @@ export function PantryManager({
 
   return (
     <div className="space-y-4">
-      <form onSubmit={onAdd} className="card grid gap-2 sm:grid-cols-[1fr_6rem_6rem_10rem_auto] sm:items-end" aria-label="Add to pantry">
+      <form
+        onSubmit={onAdd}
+        className="card grid gap-2 sm:grid-cols-[1fr_6rem_6rem_10rem_auto] sm:items-end"
+        aria-label="Add to pantry"
+      >
         <div>
           <label htmlFor="pantry-name" className="label">
             Ingredient
           </label>
-          <input id="pantry-name" name="name" list="pantry-ingredients" className="input" required placeholder="e.g. Basmati rice" />
+          <input
+            id="pantry-name"
+            name="name"
+            list="pantry-ingredients"
+            className="input"
+            required
+            placeholder="e.g. Basmati rice"
+          />
           <datalist id="pantry-ingredients">
             {ingredientNames.map((n) => (
               <option key={n} value={n} />
@@ -158,7 +174,14 @@ export function PantryManager({
           <label htmlFor="pantry-qty" className="label">
             Amount
           </label>
-          <input id="pantry-qty" name="quantity" inputMode="decimal" className="input" required placeholder="500" />
+          <input
+            id="pantry-qty"
+            name="quantity"
+            inputMode="decimal"
+            className="input"
+            required
+            placeholder="500"
+          />
         </div>
         <div>
           <label htmlFor="pantry-unit" className="label">
@@ -181,21 +204,24 @@ export function PantryManager({
         <button className="btn-primary" disabled={busy}>
           {busy ? 'Saving…' : 'Set stock'}
         </button>
-        {error ? <p className="text-xs text-danger sm:col-span-5">{error}</p> : null}
-        <p className="text-xs text-muted sm:col-span-5">
+        {error ? <p className="text-danger text-xs sm:col-span-5">{error}</p> : null}
+        <p className="text-muted text-xs sm:col-span-5">
           Setting an ingredient that is already stocked replaces its amount.
         </p>
       </form>
 
       {items.length === 0 ? (
-        <EmptyState title="The pantry is empty">Add what you already have so shopping lists can skip it.</EmptyState>
+        <EmptyState title="The pantry is empty">
+          Add what you already have so shopping lists can skip it.
+        </EmptyState>
       ) : (
         [...groups.entries()].map(([aisle, rows]) => (
           <section key={aisle} className="card" aria-labelledby={`aisle-${aisle}`}>
             <h2 id={`aisle-${aisle}`} className="text-lg font-semibold">
-              {AISLE_LABELS[aisle]} <span className="text-sm font-normal text-muted">· {rows.length}</span>
+              {AISLE_LABELS[aisle]}{' '}
+              <span className="text-muted text-sm font-normal">· {rows.length}</span>
             </h2>
-            <ul className="divide-y divide-line">
+            <ul className="divide-line divide-y">
               {rows.map((r) => (
                 <PantryRow key={`${r.id}-${r.quantity}`} item={r} today={today} />
               ))}

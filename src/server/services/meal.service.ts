@@ -55,11 +55,17 @@ async function selectMeals(tx: Executor, where: ReturnType<typeof and>): Promise
 }
 
 export function listMeals(userId: string, from: string, to: string): Promise<MealView[]> {
-  return selectMeals(getDb(), and(eq(mealEntries.userId, userId), between(mealEntries.date, from, to)));
+  return selectMeals(
+    getDb(),
+    and(eq(mealEntries.userId, userId), between(mealEntries.date, from, to)),
+  );
 }
 
 export async function getMeal(userId: string, id: string): Promise<MealView> {
-  const [meal] = await selectMeals(getDb(), and(eq(mealEntries.id, id), eq(mealEntries.userId, userId)));
+  const [meal] = await selectMeals(
+    getDb(),
+    and(eq(mealEntries.id, id), eq(mealEntries.userId, userId)),
+  );
   if (!meal) throw notFound('Meal');
   return meal;
 }
@@ -88,7 +94,11 @@ export async function updateMeal(userId: string, id: string, patch: MealPatch): 
     where: and(eq(mealEntries.id, id), eq(mealEntries.userId, userId)),
   });
   if (!meal) throw notFound('Meal');
-  if (meal.status === 'cooked' && patch.servings !== undefined && patch.servings !== meal.servings) {
+  if (
+    meal.status === 'cooked' &&
+    patch.servings !== undefined &&
+    patch.servings !== meal.servings
+  ) {
     throw conflict('This meal is already cooked. Undo it first to change the servings.');
   }
   await db
@@ -107,7 +117,11 @@ export async function deleteMeal(userId: string, id: string): Promise<void> {
 }
 
 /** Take a cooked meal's ingredients out of the pantry; returns what was taken. */
-async function deductPantry(tx: Executor, userId: string, meal: MealEntry): Promise<PantryDeduction[]> {
+async function deductPantry(
+  tx: Executor,
+  userId: string,
+  meal: MealEntry,
+): Promise<PantryDeduction[]> {
   const recipe = await tx.query.recipes.findFirst({ where: eq(recipes.id, meal.recipeId) });
   if (!recipe) throw notFound('Recipe');
   const lines = (await loadRecipeLines(tx, [recipe.id])).get(recipe.id) ?? [];
@@ -129,7 +143,10 @@ async function deductPantry(tx: Executor, userId: string, meal: MealEntry): Prom
   for (const d of deductions) {
     await tx
       .update(pantryItems)
-      .set({ quantity: sql`greatest(${pantryItems.quantity} - ${d.quantity}, 0)`, updatedAt: new Date() })
+      .set({
+        quantity: sql`greatest(${pantryItems.quantity} - ${d.quantity}, 0)`,
+        updatedAt: new Date(),
+      })
       .where(eq(pantryItems.id, d.pantryItemId));
   }
   return deductions;
@@ -152,7 +169,10 @@ async function restorePantry(tx: Executor, userId: string, deductions: PantryDed
     }
     const next = addToStock(row, d);
     if (next === null) continue; // unit changed to something incompatible; leave it alone
-    await tx.update(pantryItems).set({ quantity: next, updatedAt: new Date() }).where(eq(pantryItems.id, row.id));
+    await tx
+      .update(pantryItems)
+      .set({ quantity: next, updatedAt: new Date() })
+      .where(eq(pantryItems.id, row.id));
   }
 }
 
@@ -161,7 +181,11 @@ async function restorePantry(tx: Executor, userId: string, deductions: PantryDed
  * scaled ingredients from the pantry; undoing a cooked meal restores them. Runs in one
  * transaction with the meal row locked, so double clicks can't deduct twice.
  */
-export async function transitionMeal(userId: string, id: string, to: MealStatus): Promise<MealView> {
+export async function transitionMeal(
+  userId: string,
+  id: string,
+  to: MealStatus,
+): Promise<MealView> {
   await getDb().transaction(async (tx) => {
     const [meal] = await tx
       .select()
@@ -186,7 +210,10 @@ export async function transitionMeal(userId: string, id: string, to: MealStatus)
         .set({ status: to, cookedAt: null, pantryDeductions: [], updatedAt: now })
         .where(eq(mealEntries.id, id));
     } else {
-      await tx.update(mealEntries).set({ status: to, updatedAt: now }).where(eq(mealEntries.id, id));
+      await tx
+        .update(mealEntries)
+        .set({ status: to, updatedAt: now })
+        .where(eq(mealEntries.id, id));
     }
   });
   return getMeal(userId, id);

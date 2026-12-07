@@ -3,7 +3,14 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { config, SESSION_COOKIE } from '../config';
 import { getSessionUser, type PublicUser } from '../services/auth.service';
-import { AppError, badRequest, forbidden, notFound, unauthenticated, validationFailed } from './errors';
+import {
+  AppError,
+  badRequest,
+  forbidden,
+  notFound,
+  unauthenticated,
+  validationFailed,
+} from './errors';
 
 export interface AuthedContext<P> {
   req: NextRequest;
@@ -64,7 +71,13 @@ function checkOrigin(req: NextRequest) {
 function errorResponse(err: unknown): NextResponse {
   if (err instanceof AppError) {
     const res = NextResponse.json(
-      { error: { code: err.code, message: err.message, ...(err.details ? { details: err.details } : {}) } },
+      {
+        error: {
+          code: err.code,
+          message: err.message,
+          ...(err.details ? { details: err.details } : {}),
+        },
+      },
       { status: err.status },
     );
     if (err.code === 'RATE_LIMITED') {
@@ -140,7 +153,13 @@ export function authedRoute<P = Record<string, never>>(
       }
       const params = (args ? await args.params : {}) as P;
       const res = toResponse(
-        await fn({ req, params, user: session.user, sessionId: session.sessionId, sessionToken: token }),
+        await fn({
+          req,
+          params,
+          user: session.user,
+          sessionId: session.sessionId,
+          sessionToken: token,
+        }),
       );
       if (session.renewedUntil && !res.cookies.get(SESSION_COOKIE)) {
         setSessionCookie(res, token, session.renewedUntil);

@@ -50,20 +50,40 @@ export function ProfileForm({
         <label htmlFor="name" className="label">
           Your name
         </label>
-        <input id="name" name="name" className="input" defaultValue={user.name} required maxLength={60} />
+        <input
+          id="name"
+          name="name"
+          className="input"
+          defaultValue={user.name}
+          required
+          maxLength={60}
+        />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="householdSize" className="label">
             People you cook for
           </label>
-          <input id="householdSize" name="householdSize" type="number" min={1} max={20} className="input" defaultValue={user.householdSize} />
+          <input
+            id="householdSize"
+            name="householdSize"
+            type="number"
+            min={1}
+            max={20}
+            className="input"
+            defaultValue={user.householdSize}
+          />
         </div>
         <div>
           <label htmlFor="weekStartsOn" className="label">
             Week starts on
           </label>
-          <select id="weekStartsOn" name="weekStartsOn" className="input" defaultValue={String(user.weekStartsOn)}>
+          <select
+            id="weekStartsOn"
+            name="weekStartsOn"
+            className="input"
+            defaultValue={String(user.weekStartsOn)}
+          >
             <option value="1">Monday</option>
             <option value="0">Sunday</option>
           </select>
@@ -80,7 +100,7 @@ export function ProfileForm({
             </option>
           ))}
         </select>
-        <p className="mt-1 text-xs text-muted">Decides what “today” means on your plan.</p>
+        <p className="text-muted mt-1 text-xs">Decides what “today” means on your plan.</p>
       </div>
       <button className="btn-primary" disabled={busy}>
         {busy ? 'Saving…' : 'Save settings'}
@@ -102,7 +122,10 @@ export function PasswordForm() {
     try {
       await api('/auth/password', {
         method: 'POST',
-        body: { currentPassword: String(d.get('currentPassword')), newPassword: String(d.get('newPassword')) },
+        body: {
+          currentPassword: String(d.get('currentPassword')),
+          newPassword: String(d.get('newPassword')),
+        },
       });
       form.reset();
       setStatus({ tone: 'success', text: 'Password changed. Other devices have been signed out.' });
@@ -123,13 +146,28 @@ export function PasswordForm() {
         <label htmlFor="currentPassword" className="label">
           Current password
         </label>
-        <input id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" className="input" required />
+        <input
+          id="currentPassword"
+          name="currentPassword"
+          type="password"
+          autoComplete="current-password"
+          className="input"
+          required
+        />
       </div>
       <div>
         <label htmlFor="newPassword" className="label">
           New password
         </label>
-        <input id="newPassword" name="newPassword" type="password" autoComplete="new-password" minLength={8} className="input" required />
+        <input
+          id="newPassword"
+          name="newPassword"
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+          className="input"
+          required
+        />
       </div>
       <button className="btn-secondary" disabled={busy}>
         Change password

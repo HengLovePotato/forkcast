@@ -12,7 +12,11 @@ describe('recipes API', () => {
     const res = await client.post(recipes.POST, '/api/v1/recipes', { body: pancakes });
     expect(res.status).toBe(201);
     const r = res.body.recipe;
-    expect(r).toMatchObject({ title: 'Banana pancakes', servings: 4, tags: ['breakfast', 'sweet'] });
+    expect(r).toMatchObject({
+      title: 'Banana pancakes',
+      servings: 4,
+      tags: ['breakfast', 'sweet'],
+    });
     expect(r.ingredients.map((i: { name: string }) => i.name)).toEqual([
       'Plain flour',
       'Milk',
@@ -31,26 +35,48 @@ describe('recipes API', () => {
   it('reuses ingredients case-insensitively across recipes', async () => {
     const { client } = await signedInClient();
     await createRecipe(client);
-    await createRecipe(client, { ...curry, ingredients: [...curry.ingredients, { name: '  MILK ', quantity: 1, unit: 'cup' }] });
+    await createRecipe(client, {
+      ...curry,
+      ingredients: [...curry.ingredients, { name: '  MILK ', quantity: 1, unit: 'cup' }],
+    });
     const list = await client.get(ingredients.GET, '/api/v1/ingredients?q=milk');
-    expect(list.body.ingredients.map((i: { name: string }) => i.name)).toEqual(['Coconut milk', 'Milk']);
-    expect(list.body.ingredients.find((i: { name: string }) => i.name === 'Milk').recipeCount).toBe(2);
+    expect(list.body.ingredients.map((i: { name: string }) => i.name)).toEqual([
+      'Coconut milk',
+      'Milk',
+    ]);
+    expect(list.body.ingredients.find((i: { name: string }) => i.name === 'Milk').recipeCount).toBe(
+      2,
+    );
   });
 
   it('lists with search, tag and favourite filters', async () => {
     const { client } = await signedInClient();
     await createRecipe(client);
     const c = await createRecipe(client, curry);
-    await client.patch(recipeById.PATCH, `/api/v1/recipes/${c.id}`, { params: { id: c.id }, body: { isFavorite: true } });
+    await client.patch(recipeById.PATCH, `/api/v1/recipes/${c.id}`, {
+      params: { id: c.id },
+      body: { isFavorite: true },
+    });
 
     const all = await client.get(recipes.GET, '/api/v1/recipes');
-    expect(all.body.recipes.map((r: { title: string }) => r.title)).toEqual(['Chickpea curry', 'Banana pancakes']);
+    expect(all.body.recipes.map((r: { title: string }) => r.title)).toEqual([
+      'Chickpea curry',
+      'Banana pancakes',
+    ]);
     expect(all.body.recipes[1]).toMatchObject({ ingredientCount: 5, totalMinutes: 25 });
 
-    expect((await client.get(recipes.GET, '/api/v1/recipes?q=fluffy')).body.recipes).toHaveLength(1);
-    expect((await client.get(recipes.GET, '/api/v1/recipes?tag=vegan')).body.recipes[0].title).toBe('Chickpea curry');
-    expect((await client.get(recipes.GET, '/api/v1/recipes?favorite=true')).body.recipes).toHaveLength(1);
-    expect((await client.get(recipes.GET, '/api/v1/recipes?q=100%25')).body.recipes).toHaveLength(0);
+    expect((await client.get(recipes.GET, '/api/v1/recipes?q=fluffy')).body.recipes).toHaveLength(
+      1,
+    );
+    expect((await client.get(recipes.GET, '/api/v1/recipes?tag=vegan')).body.recipes[0].title).toBe(
+      'Chickpea curry',
+    );
+    expect(
+      (await client.get(recipes.GET, '/api/v1/recipes?favorite=true')).body.recipes,
+    ).toHaveLength(1);
+    expect((await client.get(recipes.GET, '/api/v1/recipes?q=100%25')).body.recipes).toHaveLength(
+      0,
+    );
   });
 
   it('updates fields and replaces the ingredient list', async () => {
@@ -82,7 +108,10 @@ describe('recipes API', () => {
     const r = await createRecipe(alice);
     const path = `/api/v1/recipes/${r.id}`;
     expect((await bob.get(recipeById.GET, path, { params: { id: r.id } })).status).toBe(404);
-    expect((await bob.patch(recipeById.PATCH, path, { params: { id: r.id }, body: { title: 'Mine' } })).status).toBe(404);
+    expect(
+      (await bob.patch(recipeById.PATCH, path, { params: { id: r.id }, body: { title: 'Mine' } }))
+        .status,
+    ).toBe(404);
     expect((await bob.delete(recipeById.DELETE, path, { params: { id: r.id } })).status).toBe(404);
     expect((await bob.get(recipes.GET, '/api/v1/recipes')).body.recipes).toEqual([]);
     expect((await alice.get(recipeById.GET, path, { params: { id: r.id } })).status).toBe(200);
@@ -90,16 +119,23 @@ describe('recipes API', () => {
 
   it('answers 404 for malformed ids', async () => {
     const { client } = await signedInClient();
-    const res = await client.get(recipeById.GET, '/api/v1/recipes/not-a-uuid', { params: { id: 'not-a-uuid' } });
+    const res = await client.get(recipeById.GET, '/api/v1/recipes/not-a-uuid', {
+      params: { id: 'not-a-uuid' },
+    });
     expect(res.status).toBe(404);
   });
 
   it('deletes a recipe', async () => {
     const { client } = await signedInClient();
     const r = await createRecipe(client);
-    const res = await client.delete(recipeById.DELETE, `/api/v1/recipes/${r.id}`, { params: { id: r.id } });
+    const res = await client.delete(recipeById.DELETE, `/api/v1/recipes/${r.id}`, {
+      params: { id: r.id },
+    });
     expect(res.body).toEqual({ mealsRemoved: 0 });
-    expect((await client.get(recipeById.GET, `/api/v1/recipes/${r.id}`, { params: { id: r.id } })).status).toBe(404);
+    expect(
+      (await client.get(recipeById.GET, `/api/v1/recipes/${r.id}`, { params: { id: r.id } }))
+        .status,
+    ).toBe(404);
   });
 });
 
@@ -109,15 +145,23 @@ describe('ingredients API', () => {
     const r = await createRecipe(client);
     const flour = r.ingredients.find((i) => i.name === 'Plain flour')!;
     const salt = r.ingredients.find((i) => i.name === 'Salt')!;
-    const ok = await client.patch(ingredientById.PATCH, `/api/v1/ingredients/${salt.ingredientId}`, {
-      params: { id: salt.ingredientId },
-      body: { isStaple: true, aisle: 'spices' },
-    });
+    const ok = await client.patch(
+      ingredientById.PATCH,
+      `/api/v1/ingredients/${salt.ingredientId}`,
+      {
+        params: { id: salt.ingredientId },
+        body: { isStaple: true, aisle: 'spices' },
+      },
+    );
     expect(ok.body.ingredient).toMatchObject({ isStaple: true, aisle: 'spices' });
-    const clash = await client.patch(ingredientById.PATCH, `/api/v1/ingredients/${flour.ingredientId}`, {
-      params: { id: flour.ingredientId },
-      body: { name: 'salt' },
-    });
+    const clash = await client.patch(
+      ingredientById.PATCH,
+      `/api/v1/ingredients/${flour.ingredientId}`,
+      {
+        params: { id: flour.ingredientId },
+        body: { name: 'salt' },
+      },
+    );
     expect(clash.status).toBe(409);
   });
 
@@ -125,17 +169,25 @@ describe('ingredients API', () => {
     const { client } = await signedInClient();
     const r = await createRecipe(client);
     const eggs = r.ingredients.find((i) => i.name === 'Eggs')!;
-    const used = await client.delete(ingredientById.DELETE, `/api/v1/ingredients/${eggs.ingredientId}`, {
-      params: { id: eggs.ingredientId },
-    });
+    const used = await client.delete(
+      ingredientById.DELETE,
+      `/api/v1/ingredients/${eggs.ingredientId}`,
+      {
+        params: { id: eggs.ingredientId },
+      },
+    );
     expect(used.status).toBe(409);
     await client.patch(recipeById.PATCH, `/api/v1/recipes/${r.id}`, {
       params: { id: r.id },
       body: { ingredients: [{ name: 'Flour', quantity: 1, unit: 'cup' }] },
     });
-    const free = await client.delete(ingredientById.DELETE, `/api/v1/ingredients/${eggs.ingredientId}`, {
-      params: { id: eggs.ingredientId },
-    });
+    const free = await client.delete(
+      ingredientById.DELETE,
+      `/api/v1/ingredients/${eggs.ingredientId}`,
+      {
+        params: { id: eggs.ingredientId },
+      },
+    );
     expect(free.status).toBe(204);
   });
 });

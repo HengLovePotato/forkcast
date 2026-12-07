@@ -34,7 +34,13 @@ const blankRow = (): Row => ({ key: nextKey++, name: '', quantity: '', unit: 'g'
 
 const toNumberOrNull = (v: string) => (v.trim() === '' ? null : Number(v.replace(',', '.')));
 
-export function RecipeForm({ initial, ingredientNames }: { initial?: RecipeFormValues; ingredientNames: string[] }) {
+export function RecipeForm({
+  initial,
+  ingredientNames,
+}: {
+  initial?: RecipeFormValues;
+  ingredientNames: string[];
+}) {
   const router = useRouter();
   const [rows, setRows] = useState<Row[]>(
     initial?.ingredients.length
@@ -79,7 +85,12 @@ export function RecipeForm({ initial, ingredientNames }: { initial?: RecipeFormV
       sourceUrl: str('sourceUrl').trim() || null,
       ingredients: rows
         .filter((r) => r.name.trim() !== '')
-        .map((r) => ({ name: r.name, quantity: toNumberOrNull(r.quantity), unit: r.unit, note: r.note })),
+        .map((r) => ({
+          name: r.name,
+          quantity: toNumberOrNull(r.quantity),
+          unit: r.unit,
+          note: r.note,
+        })),
     };
     const parsed = recipeInputSchema.safeParse(payload);
     if (!parsed.success) {
@@ -92,7 +103,10 @@ export function RecipeForm({ initial, ingredientNames }: { initial?: RecipeFormV
     setBusy(true);
     try {
       const { recipe } = initial?.id
-        ? await api<{ recipe: { id: string } }>(`/recipes/${initial.id}`, { method: 'PATCH', body: parsed.data })
+        ? await api<{ recipe: { id: string } }>(`/recipes/${initial.id}`, {
+            method: 'PATCH',
+            body: parsed.data,
+          })
         : await api<{ recipe: { id: string } }>('/recipes', { method: 'POST', body: parsed.data });
       router.push(`/recipes/${recipe.id}`);
       router.refresh();
@@ -113,34 +127,67 @@ export function RecipeForm({ initial, ingredientNames }: { initial?: RecipeFormV
           <label htmlFor="title" className="label">
             Title
           </label>
-          <input id="title" name="title" className="input" defaultValue={initial?.title} placeholder="e.g. Red lentil dal" />
+          <input
+            id="title"
+            name="title"
+            className="input"
+            defaultValue={initial?.title}
+            placeholder="e.g. Red lentil dal"
+          />
           <FieldError messages={errors.title} />
         </div>
         <div>
           <label htmlFor="description" className="label">
             Short description
           </label>
-          <input id="description" name="description" className="input" defaultValue={initial?.description} />
+          <input
+            id="description"
+            name="description"
+            className="input"
+            defaultValue={initial?.description}
+          />
         </div>
         <div className="grid grid-cols-3 gap-3">
           <div>
             <label htmlFor="servings" className="label">
               Servings
             </label>
-            <input id="servings" name="servings" type="number" min={1} max={50} className="input" defaultValue={initial?.servings ?? 2} />
+            <input
+              id="servings"
+              name="servings"
+              type="number"
+              min={1}
+              max={50}
+              className="input"
+              defaultValue={initial?.servings ?? 2}
+            />
             <FieldError messages={errors.servings} />
           </div>
           <div>
             <label htmlFor="prepMinutes" className="label">
               Prep (min)
             </label>
-            <input id="prepMinutes" name="prepMinutes" type="number" min={0} className="input" defaultValue={initial?.prepMinutes ?? ''} />
+            <input
+              id="prepMinutes"
+              name="prepMinutes"
+              type="number"
+              min={0}
+              className="input"
+              defaultValue={initial?.prepMinutes ?? ''}
+            />
           </div>
           <div>
             <label htmlFor="cookMinutes" className="label">
               Cook (min)
             </label>
-            <input id="cookMinutes" name="cookMinutes" type="number" min={0} className="input" defaultValue={initial?.cookMinutes ?? ''} />
+            <input
+              id="cookMinutes"
+              name="cookMinutes"
+              type="number"
+              min={0}
+              className="input"
+              defaultValue={initial?.cookMinutes ?? ''}
+            />
           </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -148,14 +195,27 @@ export function RecipeForm({ initial, ingredientNames }: { initial?: RecipeFormV
             <label htmlFor="tags" className="label">
               Tags <span className="font-normal normal-case">(comma separated)</span>
             </label>
-            <input id="tags" name="tags" className="input" defaultValue={initial?.tags.join(', ')} placeholder="dinner, quick" />
+            <input
+              id="tags"
+              name="tags"
+              className="input"
+              defaultValue={initial?.tags.join(', ')}
+              placeholder="dinner, quick"
+            />
             <FieldError messages={errors.tags} />
           </div>
           <div>
             <label htmlFor="sourceUrl" className="label">
               Source link
             </label>
-            <input id="sourceUrl" name="sourceUrl" type="url" className="input" defaultValue={initial?.sourceUrl ?? ''} placeholder="https://…" />
+            <input
+              id="sourceUrl"
+              name="sourceUrl"
+              type="url"
+              className="input"
+              defaultValue={initial?.sourceUrl ?? ''}
+              placeholder="https://…"
+            />
             <FieldError messages={errors.sourceUrl} />
           </div>
         </div>
@@ -165,7 +225,11 @@ export function RecipeForm({ initial, ingredientNames }: { initial?: RecipeFormV
         <legend className="sr-only">Ingredients</legend>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-xl font-semibold">Ingredients</h2>
-          <button type="button" className="btn-secondary" onClick={() => setRows((rs) => [...rs, blankRow()])}>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => setRows((rs) => [...rs, blankRow()])}
+          >
             + Add ingredient
           </button>
         </div>
@@ -177,7 +241,10 @@ export function RecipeForm({ initial, ingredientNames }: { initial?: RecipeFormV
         </datalist>
         <ol className="space-y-2">
           {rows.map((row, i) => (
-            <li key={row.key} className="grid grid-cols-[5rem_5.5rem_1fr] gap-2 sm:grid-cols-[5.5rem_6rem_1fr_1fr_auto]">
+            <li
+              key={row.key}
+              className="grid grid-cols-[5rem_5.5rem_1fr] gap-2 sm:grid-cols-[5.5rem_6rem_1fr_1fr_auto]"
+            >
               <input
                 aria-label={`Amount for ingredient ${i + 1}`}
                 className="input"
@@ -214,16 +281,30 @@ export function RecipeForm({ initial, ingredientNames }: { initial?: RecipeFormV
                 onChange={(e) => update(row.key, { note: e.target.value })}
               />
               <div className="flex items-center gap-0.5">
-                <button type="button" className="btn-ghost px-2" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move ingredient ${i + 1} up`}>
+                <button
+                  type="button"
+                  className="btn-ghost px-2"
+                  disabled={i === 0}
+                  onClick={() => move(i, -1)}
+                  aria-label={`Move ingredient ${i + 1} up`}
+                >
                   ↑
                 </button>
-                <button type="button" className="btn-ghost px-2" disabled={i === rows.length - 1} onClick={() => move(i, 1)} aria-label={`Move ingredient ${i + 1} down`}>
+                <button
+                  type="button"
+                  className="btn-ghost px-2"
+                  disabled={i === rows.length - 1}
+                  onClick={() => move(i, 1)}
+                  aria-label={`Move ingredient ${i + 1} down`}
+                >
                   ↓
                 </button>
                 <button
                   type="button"
                   className="btn-ghost px-2"
-                  onClick={() => setRows((rs) => (rs.length > 1 ? rs.filter((r) => r.key !== row.key) : rs))}
+                  onClick={() =>
+                    setRows((rs) => (rs.length > 1 ? rs.filter((r) => r.key !== row.key) : rs))
+                  }
                   aria-label={`Remove ingredient ${i + 1}`}
                 >
                   ✕
@@ -232,7 +313,9 @@ export function RecipeForm({ initial, ingredientNames }: { initial?: RecipeFormV
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-xs text-muted">Leave the amount empty for “to taste” ingredients.</p>
+        <p className="text-muted mt-2 text-xs">
+          Leave the amount empty for “to taste” ingredients.
+        </p>
       </fieldset>
 
       <div className="card">

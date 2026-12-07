@@ -71,6 +71,8 @@ describe('RecipeForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(api.fn).toHaveBeenCalled());
     expect(api.call(0)).toMatchObject({ url: '/api/v1/recipes/r1', method: 'PATCH' });
-    expect(api.call(0).body.ingredients).toEqual([{ name: 'Lentils', quantity: null, unit: 'g', note: '' }]);
+    expect(api.call(0).body.ingredients).toEqual([
+      { name: 'Lentils', quantity: null, unit: 'g', note: '' },
+    ]);
   });
 });

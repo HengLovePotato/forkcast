@@ -41,8 +41,13 @@ export function AddMealPopover({
         + Add meal
       </button>
       {open ? (
-        <div className="absolute right-0 z-10 mt-1 w-72 rounded-xl border border-line bg-surface p-3 shadow-lg lg:left-0">
-          <AddMealForm date={date} recipes={recipes} defaultServings={defaultServings} onDone={() => setOpen(false)} />
+        <div className="border-line bg-surface absolute right-0 z-10 mt-1 w-72 rounded-xl border p-3 shadow-lg lg:left-0">
+          <AddMealForm
+            date={date}
+            recipes={recipes}
+            defaultServings={defaultServings}
+            onDone={() => setOpen(false)}
+          />
         </div>
       ) : null}
     </div>

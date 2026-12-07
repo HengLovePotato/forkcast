@@ -68,7 +68,10 @@ export const sessions = pgTable(
     createdAt: createdAt(),
     userAgent: text('user_agent'),
   },
-  (t) => [uniqueIndex('sessions_token_hash_key').on(t.tokenHash), index('sessions_user_id_idx').on(t.userId)],
+  (t) => [
+    uniqueIndex('sessions_token_hash_key').on(t.tokenHash),
+    index('sessions_user_id_idx').on(t.userId),
+  ],
 );
 
 export const ingredients = pgTable(
@@ -113,7 +116,10 @@ export const recipes = pgTable(
   (t) => [
     index('recipes_user_title_idx').on(t.userId, t.title),
     check('recipes_servings_range', sql`${t.servings} between 1 and 50`),
-    check('recipes_minutes_nonnegative', sql`coalesce(${t.prepMinutes}, 0) >= 0 and coalesce(${t.cookMinutes}, 0) >= 0`),
+    check(
+      'recipes_minutes_nonnegative',
+      sql`coalesce(${t.prepMinutes}, 0) >= 0 and coalesce(${t.cookMinutes}, 0) >= 0`,
+    ),
   ],
 );
 
@@ -260,7 +266,10 @@ export const recipesRelations = relations(recipes, ({ one, many }) => ({
 
 export const recipeIngredientsRelations = relations(recipeIngredients, ({ one }) => ({
   recipe: one(recipes, { fields: [recipeIngredients.recipeId], references: [recipes.id] }),
-  ingredient: one(ingredients, { fields: [recipeIngredients.ingredientId], references: [ingredients.id] }),
+  ingredient: one(ingredients, {
+    fields: [recipeIngredients.ingredientId],
+    references: [ingredients.id],
+  }),
 }));
 
 export const ingredientsRelations = relations(ingredients, ({ many }) => ({
@@ -273,7 +282,10 @@ export const mealEntriesRelations = relations(mealEntries, ({ one }) => ({
 }));
 
 export const pantryItemsRelations = relations(pantryItems, ({ one }) => ({
-  ingredient: one(ingredients, { fields: [pantryItems.ingredientId], references: [ingredients.id] }),
+  ingredient: one(ingredients, {
+    fields: [pantryItems.ingredientId],
+    references: [ingredients.id],
+  }),
 }));
 
 export const shoppingListsRelations = relations(shoppingLists, ({ many }) => ({

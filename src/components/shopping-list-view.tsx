@@ -47,7 +47,10 @@ export function ShoppingListView({
     startTransition(async () => {
       applyToggle({ id: item.id, checked: !item.checked });
       try {
-        await api(`/shopping-lists/${listId}/items/${item.id}`, { method: 'PATCH', body: { checked: !item.checked } });
+        await api(`/shopping-lists/${listId}/items/${item.id}`, {
+          method: 'PATCH',
+          body: { checked: !item.checked },
+        });
         router.refresh();
       } catch (err) {
         setError(errorMessage(err));
@@ -65,7 +68,11 @@ export function ShoppingListView({
     try {
       await api(`/shopping-lists/${listId}/items`, {
         method: 'POST',
-        body: { name: String(d.get('name')), quantity: qty ? Number(qty.replace(',', '.')) : null, unit: String(d.get('unit')) },
+        body: {
+          name: String(d.get('name')),
+          quantity: qty ? Number(qty.replace(',', '.')) : null,
+          unit: String(d.get('unit')),
+        },
       });
       form.reset();
       router.refresh();
@@ -89,12 +96,17 @@ export function ShoppingListView({
     setBusy(true);
     setError(null);
     try {
-      const res = await api<{ restocked: number; notRestocked: string[] }>(`/shopping-lists/${listId}/complete`, {
-        method: 'POST',
-      });
+      const res = await api<{ restocked: number; notRestocked: string[] }>(
+        `/shopping-lists/${listId}/complete`,
+        {
+          method: 'POST',
+        },
+      );
       setResult(
         `Done! ${res.restocked} item${res.restocked === 1 ? '' : 's'} added to the pantry.` +
-          (res.notRestocked.length ? ` Not added (no amount or a different unit): ${res.notRestocked.join(', ')}.` : ''),
+          (res.notRestocked.length
+            ? ` Not added (no amount or a different unit): ${res.notRestocked.join(', ')}.`
+            : ''),
       );
       router.refresh();
     } catch (err) {
@@ -119,7 +131,9 @@ export function ShoppingListView({
         </div>
         <Progress value={checked} max={optimistic.length} label="Items bought" />
         {!readOnly ? (
-          <p className="mt-2 text-xs text-muted">“Done shopping” moves everything ticked into your pantry and locks the list.</p>
+          <p className="text-muted mt-2 text-xs">
+            “Done shopping” moves everything ticked into your pantry and locks the list.
+          </p>
         ) : null}
       </div>
       {result ? <Alert tone="success">{result}</Alert> : null}
@@ -130,7 +144,7 @@ export function ShoppingListView({
           <h2 id={`list-aisle-${aisle}`} className="text-lg font-semibold">
             {AISLE_LABELS[aisle]}
           </h2>
-          <ul className="mt-1 divide-y divide-line">
+          <ul className="divide-line mt-1 divide-y">
             {rows.map((item) => (
               <li key={item.id} className="flex items-center gap-3 py-2">
                 <input
@@ -142,16 +156,27 @@ export function ShoppingListView({
                   onChange={() => toggle(item)}
                 />
                 <label htmlFor={`item-${item.id}`} className="min-w-0 flex-1 cursor-pointer">
-                  <span className={`font-medium ${item.checked ? 'text-muted line-through' : ''}`}>{item.name}</span>{' '}
-                  <span className="text-sm text-muted">{formatAmount(item.quantity, item.unit)}</span>
+                  <span className={`font-medium ${item.checked ? 'text-muted line-through' : ''}`}>
+                    {item.name}
+                  </span>{' '}
+                  <span className="text-muted text-sm">
+                    {formatAmount(item.quantity, item.unit)}
+                  </span>
                   {item.recipes.length ? (
-                    <span className="block truncate text-xs text-muted">for {item.recipes.join(', ')}</span>
+                    <span className="text-muted block truncate text-xs">
+                      for {item.recipes.join(', ')}
+                    </span>
                   ) : item.source === 'manual' ? (
-                    <span className="block text-xs text-muted">added by you</span>
+                    <span className="text-muted block text-xs">added by you</span>
                   ) : null}
                 </label>
                 {!readOnly ? (
-                  <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => remove(item.id)} aria-label={`Remove ${item.name} from list`}>
+                  <button
+                    type="button"
+                    className="btn-ghost px-2 py-1 text-xs"
+                    onClick={() => remove(item.id)}
+                    aria-label={`Remove ${item.name} from list`}
+                  >
                     ✕
                   </button>
                 ) : null}
@@ -162,18 +187,34 @@ export function ShoppingListView({
       ))}
 
       {!readOnly ? (
-        <form onSubmit={addItem} className="card grid grid-cols-[1fr_5rem_5.5rem] gap-2 sm:grid-cols-[1fr_6rem_6rem_auto] sm:items-end" aria-label="Add to this list">
+        <form
+          onSubmit={addItem}
+          className="card grid grid-cols-[1fr_5rem_5.5rem] gap-2 sm:grid-cols-[1fr_6rem_6rem_auto] sm:items-end"
+          aria-label="Add to this list"
+        >
           <div className="col-span-3 sm:col-span-1">
             <label htmlFor="item-name" className="label">
               Add an item
             </label>
-            <input id="item-name" name="name" className="input" required placeholder="e.g. Kitchen paper" />
+            <input
+              id="item-name"
+              name="name"
+              className="input"
+              required
+              placeholder="e.g. Kitchen paper"
+            />
           </div>
           <div>
             <label htmlFor="item-qty" className="label">
               Amount
             </label>
-            <input id="item-qty" name="quantity" inputMode="decimal" className="input" placeholder="1" />
+            <input
+              id="item-qty"
+              name="quantity"
+              inputMode="decimal"
+              className="input"
+              placeholder="1"
+            />
           </div>
           <div>
             <label htmlFor="item-unit" className="label">

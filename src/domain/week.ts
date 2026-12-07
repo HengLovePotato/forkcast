@@ -76,7 +76,14 @@ export function formatRange(start: string, end: string): string {
   const e = toUtc(end);
   const sameYear = s.getUTCFullYear() === e.getUTCFullYear();
   const sameMonth = sameYear && s.getUTCMonth() === e.getUTCMonth();
-  const left = formatDay(start, sameMonth ? { day: 'numeric' } : sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+  const left = formatDay(
+    start,
+    sameMonth
+      ? { day: 'numeric' }
+      : sameYear
+        ? { day: 'numeric', month: 'short' }
+        : { day: 'numeric', month: 'short', year: 'numeric' },
+  );
   const right = formatDay(end, { day: 'numeric', month: 'short', year: 'numeric' });
   return `${left} – ${right}`;
 }

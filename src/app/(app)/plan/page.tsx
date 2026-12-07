@@ -5,7 +5,15 @@ import { MealCard } from '@/components/meal-card';
 import { NewListButton } from '@/components/new-list-button';
 import { PageHeader } from '@/components/ui';
 import { MEAL_SLOTS, SLOT_LABELS } from '@/domain/meal-status';
-import { addDays, formatDay, formatRange, isIsoDate, startOfWeek, todayIn, weekDates } from '@/domain/week';
+import {
+  addDays,
+  formatDay,
+  formatRange,
+  isIsoDate,
+  startOfWeek,
+  todayIn,
+  weekDates,
+} from '@/domain/week';
 import { requireUser } from '@/server/auth/current-user';
 import { listMeals } from '@/server/services/meal.service';
 import { listRecipes } from '@/server/services/recipe.service';
@@ -21,7 +29,10 @@ export default async function PlanPage({ searchParams }: PageProps<'/plan'>) {
   const anchor = typeof week === 'string' && isIsoDate(week) ? week : today;
   const start = startOfWeek(anchor, user.weekStartsOn);
   const end = addDays(start, 6);
-  const [meals, recipes] = await Promise.all([listMeals(user.id, start, end), listRecipes(user.id)]);
+  const [meals, recipes] = await Promise.all([
+    listMeals(user.id, start, end),
+    listRecipes(user.id),
+  ]);
   const options = recipes.map((r) => ({ id: r.id, title: r.title }));
   const isThisWeek = start === startOfWeek(today, user.weekStartsOn);
   const planned = meals.filter((m) => m.status === 'planned').length;
@@ -34,7 +45,11 @@ export default async function PlanPage({ searchParams }: PageProps<'/plan'>) {
         actions={
           <>
             <nav aria-label="Weeks" className="flex items-center gap-1">
-              <Link href={`/plan?week=${addDays(start, -7)}`} className="btn-secondary px-2.5" aria-label="Previous week">
+              <Link
+                href={`/plan?week=${addDays(start, -7)}`}
+                className="btn-secondary px-2.5"
+                aria-label="Previous week"
+              >
                 ←
               </Link>
               {!isThisWeek ? (
@@ -42,16 +57,27 @@ export default async function PlanPage({ searchParams }: PageProps<'/plan'>) {
                   This week
                 </Link>
               ) : null}
-              <Link href={`/plan?week=${addDays(start, 7)}`} className="btn-secondary px-2.5" aria-label="Next week">
+              <Link
+                href={`/plan?week=${addDays(start, 7)}`}
+                className="btn-secondary px-2.5"
+                aria-label="Next week"
+              >
                 →
               </Link>
             </nav>
-            <NewListButton startDate={isThisWeek ? today : start} endDate={end} label="Shopping list for this week" />
+            <NewListButton
+              startDate={isThisWeek ? today : start}
+              endDate={end}
+              label="Shopping list for this week"
+            />
           </>
         }
       />
 
-      <div className={`mb-2 hidden px-3 text-xs font-semibold tracking-wide text-muted uppercase ${GRID}`} aria-hidden="true">
+      <div
+        className={`text-muted mb-2 hidden px-3 text-xs font-semibold tracking-wide uppercase ${GRID}`}
+        aria-hidden="true"
+      >
         <span>Day</span>
         {MEAL_SLOTS.map((s) => (
           <span key={s}>{SLOT_LABELS[s]}</span>
@@ -67,35 +93,50 @@ export default async function PlanPage({ searchParams }: PageProps<'/plan'>) {
               key={date}
               aria-label={formatDay(date, { weekday: 'long', day: 'numeric', month: 'long' })}
               className={`rounded-2xl border p-3 ${GRID} ${
-                isToday ? 'border-accent bg-surface ring-1 ring-accent/30' : 'border-line'
+                isToday ? 'border-accent bg-surface ring-accent/30 ring-1' : 'border-line'
               } ${date < today ? 'bg-surface/60' : 'bg-surface'}`}
             >
               <header className="mb-2 flex items-start justify-between gap-2 lg:mb-0 lg:flex-col lg:justify-start">
                 <div>
-                  <h2 className="font-serif text-lg leading-tight font-semibold">{formatDay(date, { weekday: 'long' })}</h2>
-                  <p className="text-sm text-muted">
+                  <h2 className="font-serif text-lg leading-tight font-semibold">
+                    {formatDay(date, { weekday: 'long' })}
+                  </h2>
+                  <p className="text-muted text-sm">
                     {formatDay(date, { day: 'numeric', month: 'short' })}
-                    {isToday ? <span className="chip ml-2 border-accent/30 bg-accent-soft text-accent">Today</span> : null}
+                    {isToday ? (
+                      <span className="chip border-accent/30 bg-accent-soft text-accent ml-2">
+                        Today
+                      </span>
+                    ) : null}
                   </p>
                 </div>
-                <AddMealPopover date={date} recipes={options} defaultServings={user.householdSize} />
+                <AddMealPopover
+                  date={date}
+                  recipes={options}
+                  defaultServings={user.householdSize}
+                />
               </header>
               {MEAL_SLOTS.map((slot) => {
                 const inSlot = dayMeals.filter((m) => m.slot === slot);
                 return (
-                  <div key={slot} className={`space-y-2 ${inSlot.length ? 'mb-2 lg:mb-0' : 'hidden lg:block'}`}>
+                  <div
+                    key={slot}
+                    className={`space-y-2 ${inSlot.length ? 'mb-2 lg:mb-0' : 'hidden lg:block'}`}
+                  >
                     {inSlot.map((m) => (
                       <MealCard key={m.id} meal={m} compact />
                     ))}
                     {inSlot.length === 0 ? (
-                      <div className="flex h-full min-h-16 items-center justify-center rounded-xl border border-dashed border-line text-xs text-muted/70">
+                      <div className="border-line text-muted/70 flex h-full min-h-16 items-center justify-center rounded-xl border border-dashed text-xs">
                         —
                       </div>
                     ) : null}
                   </div>
                 );
               })}
-              {dayMeals.length === 0 ? <p className="text-sm text-muted lg:hidden">Nothing planned.</p> : null}
+              {dayMeals.length === 0 ? (
+                <p className="text-muted text-sm lg:hidden">Nothing planned.</p>
+              ) : null}
             </section>
           );
         })}

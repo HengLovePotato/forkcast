@@ -128,7 +128,10 @@ export function roundTo(value: number, decimals: number): number {
  * Pick a friendlier unit for metric amounts: 1500 g → 1.5 kg, 1200 ml → 1.2 l,
  * 0.4 kg → 400 g. Imperial and countable units are left alone.
  */
-export function normalizeMetric(quantity: number, unit: UnitCode): { quantity: number; unit: UnitCode } {
+export function normalizeMetric(
+  quantity: number,
+  unit: UnitCode,
+): { quantity: number; unit: UnitCode } {
   if (unit === 'g' && quantity >= 1000) return { quantity: quantity / 1000, unit: 'kg' };
   if (unit === 'ml' && quantity >= 1000) return { quantity: quantity / 1000, unit: 'l' };
   if (unit === 'kg' && quantity < 1) return { quantity: quantity * 1000, unit: 'g' };

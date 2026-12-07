@@ -31,31 +31,56 @@ export function NewListForm({ startDate, endDate }: { startDate: string; endDate
   }
 
   return (
-    <form onSubmit={onSubmit} className="card grid gap-2 sm:grid-cols-[1fr_10rem_10rem_auto] sm:items-end" aria-label="New shopping list">
+    <form
+      onSubmit={onSubmit}
+      className="card grid gap-2 sm:grid-cols-[1fr_10rem_10rem_auto] sm:items-end"
+      aria-label="New shopping list"
+    >
       <div>
         <label htmlFor="list-name" className="label">
           Name <span className="font-normal normal-case">(optional)</span>
         </label>
-        <input id="list-name" name="name" className="input" maxLength={80} placeholder="Groceries · this week" />
+        <input
+          id="list-name"
+          name="name"
+          className="input"
+          maxLength={80}
+          placeholder="Groceries · this week"
+        />
       </div>
       <div>
         <label htmlFor="list-start" className="label">
           From
         </label>
-        <input id="list-start" name="startDate" type="date" className="input" defaultValue={startDate} required />
+        <input
+          id="list-start"
+          name="startDate"
+          type="date"
+          className="input"
+          defaultValue={startDate}
+          required
+        />
       </div>
       <div>
         <label htmlFor="list-end" className="label">
           To
         </label>
-        <input id="list-end" name="endDate" type="date" className="input" defaultValue={endDate} required />
+        <input
+          id="list-end"
+          name="endDate"
+          type="date"
+          className="input"
+          defaultValue={endDate}
+          required
+        />
       </div>
       <button className="btn-primary" disabled={busy}>
         {busy ? 'Building…' : 'Build list'}
       </button>
-      {error ? <p className="text-xs text-danger sm:col-span-4">{error}</p> : null}
-      <p className="text-xs text-muted sm:col-span-4">
-        Includes every meal still planned in those days, scaled to its servings, minus what the pantry already holds.
+      {error ? <p className="text-danger text-xs sm:col-span-4">{error}</p> : null}
+      <p className="text-muted text-xs sm:col-span-4">
+        Includes every meal still planned in those days, scaled to its servings, minus what the
+        pantry already holds.
       </p>
     </form>
   );

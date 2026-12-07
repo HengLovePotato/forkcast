@@ -52,7 +52,9 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string | null }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <h1 className="text-2xl font-semibold">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
+      <h1 className="text-2xl font-semibold">
+        {mode === 'login' ? 'Welcome back' : 'Create your account'}
+      </h1>
       {message ? <Alert>{message}</Alert> : null}
       {mode === 'register' ? (
         <div>
@@ -86,18 +88,18 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string | null }) {
       <button type="submit" className="btn-primary w-full" disabled={busy}>
         {busy ? 'Just a moment…' : mode === 'login' ? 'Sign in' : 'Create account'}
       </button>
-      <p className="text-center text-sm text-muted">
+      <p className="text-muted text-center text-sm">
         {mode === 'login' ? (
           <>
             New here?{' '}
-            <Link href="/register" className="font-semibold text-accent">
+            <Link href="/register" className="text-accent font-semibold">
               Create an account
             </Link>
           </>
         ) : (
           <>
             Already have an account?{' '}
-            <Link href="/login" className="font-semibold text-accent">
+            <Link href="/login" className="text-accent font-semibold">
               Sign in
             </Link>
           </>

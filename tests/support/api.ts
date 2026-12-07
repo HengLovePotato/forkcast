@@ -42,14 +42,22 @@ export class ApiClient {
       this.cookie = value ? pair! : null;
     }
     const text = await res.text();
-    return { status: res.status, body: text ? JSON.parse(text) : null, headers: res.headers, setCookie };
+    return {
+      status: res.status,
+      body: text ? JSON.parse(text) : null,
+      headers: res.headers,
+      setCookie,
+    };
   }
 
   get = <P>(h: Handler<P>, path: string, opts?: CallOptions<P>) => this.call(h, 'GET', path, opts);
-  post = <P>(h: Handler<P>, path: string, opts?: CallOptions<P>) => this.call(h, 'POST', path, opts);
+  post = <P>(h: Handler<P>, path: string, opts?: CallOptions<P>) =>
+    this.call(h, 'POST', path, opts);
   put = <P>(h: Handler<P>, path: string, opts?: CallOptions<P>) => this.call(h, 'PUT', path, opts);
-  patch = <P>(h: Handler<P>, path: string, opts?: CallOptions<P>) => this.call(h, 'PATCH', path, opts);
-  delete = <P>(h: Handler<P>, path: string, opts?: CallOptions<P>) => this.call(h, 'DELETE', path, opts);
+  patch = <P>(h: Handler<P>, path: string, opts?: CallOptions<P>) =>
+    this.call(h, 'PATCH', path, opts);
+  delete = <P>(h: Handler<P>, path: string, opts?: CallOptions<P>) =>
+    this.call(h, 'DELETE', path, opts);
 }
 
 let counter = 0;

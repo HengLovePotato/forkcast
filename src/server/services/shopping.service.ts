@@ -38,19 +38,26 @@ export interface CompleteResult {
 }
 
 function sortItems(items: ShoppingListItem[]): ShoppingListItem[] {
-  return items.sort(
-    (a, b) => aisleRank(a.aisle) - aisleRank(b.aisle) || a.position - b.position,
-  );
+  return items.sort((a, b) => aisleRank(a.aisle) - aisleRank(b.aisle) || a.position - b.position);
 }
 
 /** Collect the scaled ingredient needs of every still-planned meal in the range. */
 async function collectNeeds(tx: Executor, userId: string, from: string, to: string) {
   const meals = await tx
-    .select({ servings: mealEntries.servings, recipeId: recipes.id, title: recipes.title, recipeServings: recipes.servings })
+    .select({
+      servings: mealEntries.servings,
+      recipeId: recipes.id,
+      title: recipes.title,
+      recipeServings: recipes.servings,
+    })
     .from(mealEntries)
     .innerJoin(recipes, eq(recipes.id, mealEntries.recipeId))
     .where(
-      and(eq(mealEntries.userId, userId), eq(mealEntries.status, 'planned'), between(mealEntries.date, from, to)),
+      and(
+        eq(mealEntries.userId, userId),
+        eq(mealEntries.status, 'planned'),
+        between(mealEntries.date, from, to),
+      ),
     );
   const lines = await loadRecipeLines(tx, [...new Set(meals.map((m) => m.recipeId))]);
   const needs: IngredientNeed[] = [];
@@ -80,9 +87,15 @@ export async function generateList(userId: string, input: ListCreateInput): Prom
     const ingredientIds = [...new Set(needs.map((n) => n.ingredientId))];
     const pantry = ingredientIds.length
       ? await tx
-          .select({ ingredientId: pantryItems.ingredientId, quantity: pantryItems.quantity, unit: pantryItems.unit })
+          .select({
+            ingredientId: pantryItems.ingredientId,
+            quantity: pantryItems.quantity,
+            unit: pantryItems.unit,
+          })
           .from(pantryItems)
-          .where(and(eq(pantryItems.userId, userId), inArray(pantryItems.ingredientId, ingredientIds)))
+          .where(
+            and(eq(pantryItems.userId, userId), inArray(pantryItems.ingredientId, ingredientIds)),
+          )
       : [];
     const plan = buildShoppingPlan(needs, pantry);
     const [list] = await tx
@@ -94,7 +107,11 @@ export async function generateList(userId: string, input: ListCreateInput): Prom
         endDate: input.endDate,
         summary: {
           mealCount,
-          coveredByPantry: plan.coveredByPantry.map(({ name, quantity, unit }) => ({ name, quantity, unit })),
+          coveredByPantry: plan.coveredByPantry.map(({ name, quantity, unit }) => ({
+            name,
+            quantity,
+            unit,
+          })),
           staplesSkipped: plan.staplesSkipped,
         },
       })
@@ -134,7 +151,12 @@ export async function listLists(userId: string): Promise<ListSummaryView[]> {
   return rows.map((r) => ({ ...r.list, itemCount: r.itemCount, checkedCount: r.checkedCount }));
 }
 
-async function ownedList(tx: Executor, userId: string, id: string, lock = false): Promise<ShoppingList> {
+async function ownedList(
+  tx: Executor,
+  userId: string,
+  id: string,
+  lock = false,
+): Promise<ShoppingList> {
   const q = tx
     .select()
     .from(shoppingLists)
@@ -145,7 +167,8 @@ async function ownedList(tx: Executor, userId: string, id: string, lock = false)
 }
 
 function assertActive(list: ShoppingList) {
-  if (list.status !== 'active') throw conflict('This list is completed and can no longer be changed.');
+  if (list.status !== 'active')
+    throw conflict('This list is completed and can no longer be changed.');
 }
 
 export async function getList(userId: string, id: string): Promise<ListDetail> {
@@ -163,7 +186,11 @@ export async function deleteList(userId: string, id: string): Promise<void> {
   if (deleted.length === 0) throw notFound('Shopping list');
 }
 
-export async function addItem(userId: string, listId: string, input: ListItemInput): Promise<ShoppingListItem> {
+export async function addItem(
+  userId: string,
+  listId: string,
+  input: ListItemInput,
+): Promise<ShoppingListItem> {
   return getDb().transaction(async (tx) => {
     const list = await ownedList(tx, userId, listId, true);
     assertActive(list);
@@ -261,7 +288,10 @@ export async function completeList(userId: string, id: string): Promise<Complete
         notRestocked.push(item.name);
         continue;
       }
-      await tx.update(pantryItems).set({ quantity: next, updatedAt: new Date() }).where(eq(pantryItems.id, row.id));
+      await tx
+        .update(pantryItems)
+        .set({ quantity: next, updatedAt: new Date() })
+        .where(eq(pantryItems.id, row.id));
       restocked += 1;
     }
     await tx

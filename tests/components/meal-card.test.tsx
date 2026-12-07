@@ -19,7 +19,10 @@ describe('MealCard', () => {
   it('shows the meal and links to the recipe at the planned servings', () => {
     render(<MealCard meal={meal()} />);
     expect(screen.getByText('Dinner')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Red lentil dal' })).toHaveAttribute('href', '/recipes/r1?servings=3');
+    expect(screen.getByRole('link', { name: 'Red lentil dal' })).toHaveAttribute(
+      'href',
+      '/recipes/r1?servings=3',
+    );
     expect(screen.getByText('3 servings · 40 min')).toBeInTheDocument();
     expect(screen.getByText('extra chilli')).toBeInTheDocument();
   });
@@ -29,7 +32,11 @@ describe('MealCard', () => {
     render(<MealCard meal={meal()} />);
     await userEvent.click(screen.getByRole('button', { name: 'Cooked' }));
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
-    expect(api.call(0)).toEqual({ url: '/api/v1/meals/m1/status', method: 'POST', body: { to: 'cooked' } });
+    expect(api.call(0)).toEqual({
+      url: '/api/v1/meals/m1/status',
+      method: 'POST',
+      body: { to: 'cooked' },
+    });
   });
 
   it('offers undo for cooked meals and restore for skipped ones', () => {
@@ -42,10 +49,17 @@ describe('MealCard', () => {
   });
 
   it('shows the API error when a change is refused', async () => {
-    mockFetch({ status: 409, body: { error: { code: 'INVALID_TRANSITION', message: "A cooked meal can't be marked as skipped." } } });
+    mockFetch({
+      status: 409,
+      body: {
+        error: { code: 'INVALID_TRANSITION', message: "A cooked meal can't be marked as skipped." },
+      },
+    });
     render(<MealCard meal={meal()} />);
     await userEvent.click(screen.getByRole('button', { name: 'Skip' }));
-    expect(await screen.findByText("A cooked meal can't be marked as skipped.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("A cooked meal can't be marked as skipped."),
+    ).toBeInTheDocument();
     expect(router.refresh).not.toHaveBeenCalled();
   });
 

@@ -19,7 +19,12 @@ export default async function RecipesPage({ searchParams }: PageProps<'/recipes'
   ]);
   const link = (patch: Record<string, string | undefined>) => {
     const params = new URLSearchParams();
-    const next = { q: q || undefined, tag: tag || undefined, favorite: favorite ? 'true' : undefined, ...patch };
+    const next = {
+      q: q || undefined,
+      tag: tag || undefined,
+      favorite: favorite ? 'true' : undefined,
+      ...patch,
+    };
     for (const [k, v] of Object.entries(next)) if (v) params.set(k, v);
     const s = params.toString();
     return s ? `/recipes?${s}` : '/recipes';
@@ -40,7 +45,13 @@ export default async function RecipesPage({ searchParams }: PageProps<'/recipes'
         <label htmlFor="q" className="sr-only">
           Search recipes
         </label>
-        <input id="q" name="q" defaultValue={q} placeholder="Search recipes…" className="input max-w-md" />
+        <input
+          id="q"
+          name="q"
+          defaultValue={q}
+          placeholder="Search recipes…"
+          className="input max-w-md"
+        />
         {tag ? <input type="hidden" name="tag" value={tag} /> : null}
         {favorite ? <input type="hidden" name="favorite" value="true" /> : null}
         <button className="btn-secondary">Search</button>
@@ -68,11 +79,11 @@ export default async function RecipesPage({ searchParams }: PageProps<'/recipes'
       {recipes.length === 0 ? (
         <EmptyState title={q || tag || favorite ? 'No recipes match' : 'Your recipe box is empty'}>
           {q || tag || favorite ? (
-            <Link href="/recipes" className="font-semibold text-accent">
+            <Link href="/recipes" className="text-accent font-semibold">
               Clear filters
             </Link>
           ) : (
-            <Link href="/recipes/new" className="font-semibold text-accent">
+            <Link href="/recipes/new" className="text-accent font-semibold">
               Add your first recipe
             </Link>
           )}
@@ -81,7 +92,10 @@ export default async function RecipesPage({ searchParams }: PageProps<'/recipes'
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {recipes.map((r) => (
             <li key={r.id}>
-              <Link href={`/recipes/${r.id}`} className="card block h-full transition-colors hover:border-accent/50">
+              <Link
+                href={`/recipes/${r.id}`}
+                className="card hover:border-accent/50 block h-full transition-colors"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="text-lg leading-snug font-semibold">{r.title}</h2>
                   {r.isFavorite ? (
@@ -90,8 +104,10 @@ export default async function RecipesPage({ searchParams }: PageProps<'/recipes'
                     </span>
                   ) : null}
                 </div>
-                {r.description ? <p className="mt-1 line-clamp-2 text-sm text-muted">{r.description}</p> : null}
-                <p className="mt-2 text-xs text-muted">
+                {r.description ? (
+                  <p className="text-muted mt-1 line-clamp-2 text-sm">{r.description}</p>
+                ) : null}
+                <p className="text-muted mt-2 text-xs">
                   Serves {r.servings} · {plural(r.ingredientCount, 'ingredient')}
                   {r.totalMinutes ? ` · ${formatMinutes(r.totalMinutes)}` : ''}
                 </p>

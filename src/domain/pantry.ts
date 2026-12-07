@@ -26,7 +26,10 @@ export interface PantryDeduction {
  * Only rows with a compatible unit are touched, and a row never goes below zero.
  * The result is stored on the meal so "undo" can put back exactly the same amounts.
  */
-export function planPantryDeductions(ingredients: MealIngredient[], pantry: PantryRow[]): PantryDeduction[] {
+export function planPantryDeductions(
+  ingredients: MealIngredient[],
+  pantry: PantryRow[],
+): PantryDeduction[] {
   const left = new Map(pantry.map((p) => [p.ingredientId, { ...p }]));
   const taken = new Map<string, PantryDeduction>();
 
@@ -41,7 +44,13 @@ export function planPantryDeductions(ingredients: MealIngredient[], pantry: Pant
     row.quantity = roundTo(row.quantity - take, 3);
     const prev = taken.get(row.id);
     if (prev) prev.quantity = roundTo(prev.quantity + take, 3);
-    else taken.set(row.id, { pantryItemId: row.id, ingredientId: row.ingredientId, quantity: take, unit: row.unit });
+    else
+      taken.set(row.id, {
+        pantryItemId: row.id,
+        ingredientId: row.ingredientId,
+        quantity: take,
+        unit: row.unit,
+      });
   }
   return [...taken.values()];
 }

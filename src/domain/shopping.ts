@@ -65,13 +65,17 @@ interface Group {
 }
 
 /** Round an amount up to something you can actually buy. */
-export function roundForPurchase(quantity: number, unit: UnitCode): { quantity: number; unit: UnitCode } {
+export function roundForPurchase(
+  quantity: number,
+  unit: UnitCode,
+): { quantity: number; unit: UnitCode } {
   const dim = UNITS[unit].dimension;
   if (dim === 'count' || dim === 'other') {
     return { quantity: Math.ceil(quantity - EPSILON), unit };
   }
   const n = normalizeMetric(quantity, unit);
-  if (n.unit === 'g' || n.unit === 'ml') return { quantity: Math.ceil(n.quantity - EPSILON), unit: n.unit };
+  if (n.unit === 'g' || n.unit === 'ml')
+    return { quantity: Math.ceil(n.quantity - EPSILON), unit: n.unit };
   // kg, l and spoon/cup measures: round up to the next quarter.
   return { quantity: Math.ceil(n.quantity * 4 - EPSILON) / 4, unit: n.unit };
 }
@@ -149,7 +153,12 @@ export function buildShoppingPlan(needs: IngredientNeed[], pantry: PantryStock[]
     }
     if (needed <= EPSILON) {
       const shown = roundForPurchase(g.total, g.sumUnit);
-      covered.push({ ingredientId: g.ingredientId, name: g.name, quantity: shown.quantity, unit: shown.unit });
+      covered.push({
+        ingredientId: g.ingredientId,
+        name: g.name,
+        quantity: shown.quantity,
+        unit: shown.unit,
+      });
       continue;
     }
     const buy = roundForPurchase(needed, g.sumUnit);

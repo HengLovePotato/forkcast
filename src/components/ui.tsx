@@ -13,7 +13,7 @@ export function PageHeader({
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
-        {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
+        {subtitle ? <p className="text-muted mt-1 text-sm">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -22,9 +22,9 @@ export function PageHeader({
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-line bg-surface/60 px-6 py-10 text-center">
+    <div className="border-line bg-surface/60 rounded-2xl border border-dashed px-6 py-10 text-center">
       <p className="font-serif text-lg">{title}</p>
-      {children ? <div className="mt-2 text-sm text-muted">{children}</div> : null}
+      {children ? <div className="text-muted mt-2 text-sm">{children}</div> : null}
     </div>
   );
 }
@@ -38,9 +38,12 @@ export function Progress({ value, max, label }: { value: number; max: number; la
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      className="h-2 w-full overflow-hidden rounded-full bg-surface-2"
+      className="bg-surface-2 h-2 w-full overflow-hidden rounded-full"
     >
-      <div className="h-full rounded-full bg-herb transition-[width]" style={{ width: `${pct}%` }} />
+      <div
+        className="bg-herb h-full rounded-full transition-[width]"
+        style={{ width: `${pct}%` }}
+      />
     </div>
   );
 }
@@ -53,7 +56,9 @@ const STATUS_STYLES = {
 
 export function StatusBadge({ status }: { status: keyof typeof STATUS_STYLES }) {
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${STATUS_STYLES[status]}`}>
+    <span
+      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${STATUS_STYLES[status]}`}
+    >
       {status}
     </span>
   );
@@ -61,17 +66,26 @@ export function StatusBadge({ status }: { status: keyof typeof STATUS_STYLES }) 
 
 export function FieldError({ messages }: { messages?: string[] }) {
   if (!messages?.length) return null;
-  return <p className="mt-1 text-xs text-danger">{messages[0]}</p>;
+  return <p className="text-danger mt-1 text-xs">{messages[0]}</p>;
 }
 
-export function Alert({ tone = 'danger', children }: { tone?: 'danger' | 'success' | 'info'; children: ReactNode }) {
+export function Alert({
+  tone = 'danger',
+  children,
+}: {
+  tone?: 'danger' | 'success' | 'info';
+  children: ReactNode;
+}) {
   const styles = {
     danger: 'border-danger/30 bg-danger-soft text-danger',
     success: 'border-herb/30 bg-herb-soft text-herb',
     info: 'border-line bg-surface-2 text-ink',
   }[tone];
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={`rounded-lg border px-3 py-2 text-sm ${styles}`}>
+    <div
+      role={tone === 'danger' ? 'alert' : 'status'}
+      className={`rounded-lg border px-3 py-2 text-sm ${styles}`}
+    >
       {children}
     </div>
   );

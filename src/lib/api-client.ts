@@ -23,7 +23,13 @@ export async function api<T = unknown>(
   });
   if (res.status === 204) return undefined as T;
   const data = (await res.json().catch(() => null)) as
-    | (T & { error?: { code: string; message: string; details?: { fieldErrors?: Record<string, string[]> } } })
+    | (T & {
+        error?: {
+          code: string;
+          message: string;
+          details?: { fieldErrors?: Record<string, string[]> };
+        };
+      })
     | null;
   if (!res.ok) {
     if (res.status === 401 && typeof window !== 'undefined' && !path.startsWith('/auth/')) {

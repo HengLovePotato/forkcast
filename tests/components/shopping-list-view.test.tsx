@@ -6,9 +6,36 @@ import { mockFetch } from '../support/fetch-mock';
 import { router } from '../support/components-setup';
 
 const items: ListItemData[] = [
-  { id: 'a', name: 'Banana', aisle: 'produce', quantity: 3, unit: 'pc', checked: false, source: 'generated', recipes: ['Pancakes'] },
-  { id: 'b', name: 'Milk', aisle: 'dairy_eggs', quantity: 500, unit: 'ml', checked: true, source: 'generated', recipes: [] },
-  { id: 'c', name: 'Kitchen paper', aisle: 'household', quantity: 1, unit: 'pack', checked: false, source: 'manual', recipes: [] },
+  {
+    id: 'a',
+    name: 'Banana',
+    aisle: 'produce',
+    quantity: 3,
+    unit: 'pc',
+    checked: false,
+    source: 'generated',
+    recipes: ['Pancakes'],
+  },
+  {
+    id: 'b',
+    name: 'Milk',
+    aisle: 'dairy_eggs',
+    quantity: 500,
+    unit: 'ml',
+    checked: true,
+    source: 'generated',
+    recipes: [],
+  },
+  {
+    id: 'c',
+    name: 'Kitchen paper',
+    aisle: 'household',
+    quantity: 1,
+    unit: 'pack',
+    checked: false,
+    source: 'manual',
+    recipes: [],
+  },
 ];
 
 describe('ShoppingListView', () => {
@@ -19,7 +46,10 @@ describe('ShoppingListView', () => {
     expect(screen.getByText('for Pancakes')).toBeInTheDocument();
     expect(screen.getByText('added by you')).toBeInTheDocument();
     expect(screen.getByText('1 pack')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', { name: 'Items bought' })).toHaveAttribute('aria-valuenow', '1');
+    expect(screen.getByRole('progressbar', { name: 'Items bought' })).toHaveAttribute(
+      'aria-valuenow',
+      '1',
+    );
   });
 
   it('ticks an item off optimistically and saves it', async () => {
@@ -28,7 +58,11 @@ describe('ShoppingListView', () => {
     const box = screen.getByRole('checkbox', { name: /Banana/ });
     await userEvent.click(box);
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
-    expect(api.call(0)).toEqual({ url: '/api/v1/shopping-lists/L1/items/a', method: 'PATCH', body: { checked: true } });
+    expect(api.call(0)).toEqual({
+      url: '/api/v1/shopping-lists/L1/items/a',
+      method: 'PATCH',
+      body: { checked: true },
+    });
   });
 
   it('adds a manual item', async () => {
@@ -46,7 +80,9 @@ describe('ShoppingListView', () => {
     mockFetch({ body: { restocked: 1, notRestocked: ['Fresh coriander'] } });
     render(<ShoppingListView listId="L1" items={items} readOnly={false} />);
     await userEvent.click(screen.getByRole('button', { name: 'Done shopping' }));
-    expect(await screen.findByText(/1 item added to the pantry/)).toHaveTextContent('Fresh coriander');
+    expect(await screen.findByText(/1 item added to the pantry/)).toHaveTextContent(
+      'Fresh coriander',
+    );
   });
 
   it('is read-only once completed', () => {

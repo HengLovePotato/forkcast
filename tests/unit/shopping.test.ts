@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { type IngredientNeed, buildShoppingPlan, roundForPurchase } from '@/domain/shopping';
 
-const need = (over: Partial<IngredientNeed> & Pick<IngredientNeed, 'ingredientId'>): IngredientNeed => ({
+const need = (
+  over: Partial<IngredientNeed> & Pick<IngredientNeed, 'ingredientId'>,
+): IngredientNeed => ({
   name: over.ingredientId,
   aisle: 'other',
   isStaple: false,
@@ -35,7 +37,14 @@ describe('buildShoppingPlan', () => {
       [],
     );
     expect(plan.items).toEqual([
-      { ingredientId: 'flour', name: 'flour', aisle: 'other', quantity: 1.5, unit: 'cup', recipes: ['Bread', 'Pancakes'] },
+      {
+        ingredientId: 'flour',
+        name: 'flour',
+        aisle: 'other',
+        quantity: 1.5,
+        unit: 'cup',
+        recipes: ['Bread', 'Pancakes'],
+      },
     ]);
   });
 
@@ -72,8 +81,12 @@ describe('buildShoppingPlan', () => {
         { ingredientId: 'eggs', quantity: 1, unit: 'pc' },
       ],
     );
-    expect(plan.items).toEqual([expect.objectContaining({ ingredientId: 'eggs', quantity: 3, unit: 'pc' })]);
-    expect(plan.coveredByPantry).toEqual([{ ingredientId: 'milk', name: 'milk', quantity: 600, unit: 'ml' }]);
+    expect(plan.items).toEqual([
+      expect.objectContaining({ ingredientId: 'eggs', quantity: 3, unit: 'pc' }),
+    ]);
+    expect(plan.coveredByPantry).toEqual([
+      { ingredientId: 'milk', name: 'milk', quantity: 600, unit: 'ml' },
+    ]);
   });
 
   it('rounds covered amounts like amounts to buy', () => {
@@ -94,7 +107,10 @@ describe('buildShoppingPlan', () => {
 
   it('shares pantry stock between groups of the same ingredient', () => {
     const plan = buildShoppingPlan(
-      [need({ ingredientId: 'butter', unit: 'g', quantity: 150 }), need({ ingredientId: 'butter', unit: 'tbsp', quantity: 2 })],
+      [
+        need({ ingredientId: 'butter', unit: 'g', quantity: 150 }),
+        need({ ingredientId: 'butter', unit: 'tbsp', quantity: 2 }),
+      ],
       [{ ingredientId: 'butter', quantity: 100, unit: 'g' }],
     );
     const butter = plan.items.find((i) => i.unit === 'g');

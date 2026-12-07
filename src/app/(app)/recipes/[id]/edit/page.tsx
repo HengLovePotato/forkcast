@@ -36,7 +36,12 @@ export default async function EditRecipePage({ params }: PageProps<'/recipes/[id
           instructions: recipe.instructions,
           tags: recipe.tags,
           sourceUrl: recipe.sourceUrl,
-          ingredients: recipe.ingredients.map((i) => ({ name: i.name, quantity: i.quantity, unit: i.unit, note: i.note })),
+          ingredients: recipe.ingredients.map((i) => ({
+            name: i.name,
+            quantity: i.quantity,
+            unit: i.unit,
+            note: i.note,
+          })),
         }}
       />
     </>

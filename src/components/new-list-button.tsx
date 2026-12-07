@@ -42,7 +42,7 @@ export function NewListButton({
       >
         {busy ? 'Building list…' : label}
       </button>
-      {error ? <span className="mt-1 text-xs text-danger">{error}</span> : null}
+      {error ? <span className="text-danger mt-1 text-xs">{error}</span> : null}
     </span>
   );
 }

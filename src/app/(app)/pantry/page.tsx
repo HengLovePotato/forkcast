@@ -20,8 +20,15 @@ export default async function PantryPage({ searchParams }: PageProps<'/pantry'>)
 
   return (
     <>
-      <PageHeader title="Pantry" subtitle={`${plural(inStock, 'item')} in stock · ${plural(ingredients.length, 'known ingredient')}`} />
-      <div role="tablist" aria-label="Pantry views" className="mb-4 inline-flex rounded-xl border border-line bg-surface p-1">
+      <PageHeader
+        title="Pantry"
+        subtitle={`${plural(inStock, 'item')} in stock · ${plural(ingredients.length, 'known ingredient')}`}
+      />
+      <div
+        role="tablist"
+        aria-label="Pantry views"
+        className="border-line bg-surface mb-4 inline-flex rounded-xl border p-1"
+      >
         <Link
           role="tab"
           aria-selected={!showIngredients}
@@ -42,7 +49,11 @@ export default async function PantryPage({ searchParams }: PageProps<'/pantry'>)
       {showIngredients ? (
         <IngredientsTable ingredients={ingredients} />
       ) : (
-        <PantryManager items={items} today={todayIn(user.timeZone)} ingredientNames={ingredients.map((i) => i.name)} />
+        <PantryManager
+          items={items}
+          today={todayIn(user.timeZone)}
+          ingredientNames={ingredients.map((i) => i.name)}
+        />
       )}
     </>
   );

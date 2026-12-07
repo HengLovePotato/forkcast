@@ -139,7 +139,9 @@ export const mealUpdateSchema = z
   .partial()
   .meta({ id: 'MealPatch' });
 
-export const mealTransitionSchema = z.object({ to: mealStatusSchema }).meta({ id: 'MealTransitionInput' });
+export const mealTransitionSchema = z
+  .object({ to: mealStatusSchema })
+  .meta({ id: 'MealTransitionInput' });
 
 const MAX_RANGE_DAYS = 62;
 

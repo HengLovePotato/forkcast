@@ -35,7 +35,11 @@ export function DeleteRecipeButton({ id, plannedCount }: { id: string; plannedCo
     <>
       <ConfirmButton
         label="Delete"
-        question={plannedCount ? `Also removes ${plannedCount} meal(s) from your plan.` : 'Delete this recipe?'}
+        question={
+          plannedCount
+            ? `Also removes ${plannedCount} meal(s) from your plan.`
+            : 'Delete this recipe?'
+        }
         onConfirm={async () => {
           try {
             await api(`/recipes/${id}`, { method: 'DELETE' });
@@ -46,7 +50,7 @@ export function DeleteRecipeButton({ id, plannedCount }: { id: string; plannedCo
           }
         }}
       />
-      {error ? <span className="text-xs text-danger">{error}</span> : null}
+      {error ? <span className="text-danger text-xs">{error}</span> : null}
     </>
   );
 }

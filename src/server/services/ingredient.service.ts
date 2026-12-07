@@ -71,7 +71,11 @@ export async function listIngredients(userId: string, q?: string): Promise<Ingre
   return rows.map((r) => ({ ...r.ingredient, recipeCount: r.recipeCount, inPantry: r.inPantry }));
 }
 
-export async function updateIngredient(userId: string, id: string, patch: IngredientPatch): Promise<Ingredient> {
+export async function updateIngredient(
+  userId: string,
+  id: string,
+  patch: IngredientPatch,
+): Promise<Ingredient> {
   const db = getDb();
   const values: Partial<Ingredient> = {};
   if (patch.aisle !== undefined) values.aisle = patch.aisle;
@@ -82,7 +86,8 @@ export async function updateIngredient(userId: string, id: string, patch: Ingred
     const clash = await db.query.ingredients.findFirst({
       where: and(eq(ingredients.userId, userId), eq(ingredients.nameKey, values.nameKey)),
     });
-    if (clash && clash.id !== id) throw conflict(`You already have an ingredient called "${clash.name}".`);
+    if (clash && clash.id !== id)
+      throw conflict(`You already have an ingredient called "${clash.name}".`);
   }
   const [row] = await db
     .update(ingredients)
@@ -104,7 +109,9 @@ export async function deleteIngredient(userId: string, id: string): Promise<void
     .from(recipeIngredients)
     .where(eq(recipeIngredients.ingredientId, id));
   if ((used?.n ?? 0) > 0) {
-    throw conflict(`"${existing.name}" is used in ${used!.n} recipe(s). Remove it from them first.`);
+    throw conflict(
+      `"${existing.name}" is used in ${used!.n} recipe(s). Remove it from them first.`,
+    );
   }
   await db.delete(ingredients).where(eq(ingredients.id, id));
 }
