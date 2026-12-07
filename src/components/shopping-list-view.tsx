@@ -162,7 +162,7 @@ export function ShoppingListView({
       ))}
 
       {!readOnly ? (
-        <form onSubmit={addItem} className="card grid grid-cols-[1fr_5rem_5.5rem] gap-2 sm:grid-cols-[1fr_6rem_6rem_auto] sm:items-end" aria-label="Add an item">
+        <form onSubmit={addItem} className="card grid grid-cols-[1fr_5rem_5.5rem] gap-2 sm:grid-cols-[1fr_6rem_6rem_auto] sm:items-end" aria-label="Add to this list">
           <div className="col-span-3 sm:col-span-1">
             <label htmlFor="item-name" className="label">
               Add an item
