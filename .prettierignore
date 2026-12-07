@@ -1,0 +1,10 @@
+node_modules
+.next
+coverage
+src/generated
+prisma/migrations
+docs/**/*.svg
+docs/openapi.yaml
+package-lock.json
+playwright-report
+test-results
