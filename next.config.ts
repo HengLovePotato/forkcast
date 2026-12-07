@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 
 /**
  * Forkcast renders every page per signed-in user, so we keep classic dynamic
- * rendering instead of Cache Components (see docs/adr/0002-*.md).
+ * rendering instead of Cache Components (see docs/adr/0002-dynamic-rendering-without-cache-components.md).
  */
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },

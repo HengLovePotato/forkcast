@@ -2,7 +2,7 @@ node_modules
 .next
 coverage
 src/generated
-prisma/migrations
+drizzle
 docs/**/*.svg
 docs/openapi.yaml
 package-lock.json
