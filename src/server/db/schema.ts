@@ -130,9 +130,12 @@ export const recipeIngredients = pgTable(
     recipeId: uuid('recipe_id')
       .notNull()
       .references(() => recipes.id, { onDelete: 'cascade' }),
+    // NO ACTION + DEFERRABLE INITIALLY DEFERRED (added by hand in drizzle/0001_*.sql):
+    // checked at commit, so deleting a user can cascade through recipes before their
+    // ingredients go, while deleting an ingredient a recipe still uses is refused.
     ingredientId: uuid('ingredient_id')
       .notNull()
-      .references(() => ingredients.id, { onDelete: 'restrict' }),
+      .references(() => ingredients.id, { onDelete: 'no action' }),
     position: smallint('position').notNull(),
     quantity: quantity('quantity'),
     unit: unitEnum('unit').notNull().default('pc'),
