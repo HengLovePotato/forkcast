@@ -28,7 +28,7 @@ export default async function TodayPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <section aria-labelledby="today-meals" className="card lg:col-span-2">
           <h2 id="today-meals" className="text-xl font-semibold">
             Today&rsquo;s meals

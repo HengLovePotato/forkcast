@@ -16,6 +16,7 @@ CMD ["sh", "-c", "npm run db:migrate && if [ \"${SEED_DEMO:-true}\" = \"true\" ]
 # ---- build: Next.js standalone output ----
 FROM deps AS build
 COPY . .
+ENV NEXT_OUTPUT=standalone
 RUN npm run build
 
 # ---- runtime: only the standalone server, static assets and public files ----

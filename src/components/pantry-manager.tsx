@@ -118,7 +118,9 @@ export function PantryManager({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const groups = new Map<Aisle, PantryRowData[]>();
-  for (const i of items) groups.set(i.aisle, [...(groups.get(i.aisle) ?? []), i]);
+  // In-stock items first; used-up ones sink to the bottom of their aisle.
+  const ordered = [...items].sort((a, b) => Number(a.quantity === 0) - Number(b.quantity === 0));
+  for (const i of ordered) groups.set(i.aisle, [...(groups.get(i.aisle) ?? []), i]);
 
   async function onAdd(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

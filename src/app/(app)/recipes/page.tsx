@@ -89,7 +89,7 @@ export default async function RecipesPage({ searchParams }: PageProps<'/recipes'
           )}
         </EmptyState>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {recipes.map((r) => (
             <li key={r.id}>
               <Link

@@ -22,7 +22,7 @@ export default async function ListsPage() {
         {lists.length === 0 ? (
           <EmptyState title="No lists yet">Build one from the meals you have planned.</EmptyState>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {lists.map((l) => (
               <li key={l.id}>
                 <Link href={`/lists/${l.id}`} className="card hover:border-accent/50 block">

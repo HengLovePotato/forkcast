@@ -35,12 +35,12 @@ export default async function ListPage({ params }: PageProps<'/lists/[id]'>) {
       </nav>
       <PageHeader
         title={list.name}
-        subtitle={`${formatRange(list.startDate, list.endDate)} · from ${plural(summary.mealCount, 'planned meal')}${
+        subtitle={`${list.name.includes(formatRange(list.startDate, list.endDate)) ? '' : `${formatRange(list.startDate, list.endDate)} · `}from ${plural(summary.mealCount, 'planned meal')}${
           list.status === 'completed' ? ' · completed' : ''
         }`}
         actions={<DeleteListButton id={list.id} />}
       />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <ShoppingListView
             listId={list.id}

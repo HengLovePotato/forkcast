@@ -76,7 +76,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<'/r
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <section className="card lg:col-span-2">
           <RecipeScaler
             servings={recipe.servings}

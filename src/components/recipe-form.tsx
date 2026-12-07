@@ -243,7 +243,7 @@ export function RecipeForm({
           {rows.map((row, i) => (
             <li
               key={row.key}
-              className="grid grid-cols-[5rem_5.5rem_1fr] gap-2 sm:grid-cols-[5.5rem_6rem_1fr_1fr_auto]"
+              className="grid grid-cols-[4.5rem_5rem_minmax(0,1fr)] gap-2 sm:grid-cols-[5.5rem_6rem_minmax(0,1fr)_minmax(0,1fr)_auto]"
             >
               <input
                 aria-label={`Amount for ingredient ${i + 1}`}
