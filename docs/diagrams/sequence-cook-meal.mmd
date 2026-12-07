@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor U as Cook
+    participant B as MealCard
+    participant R as POST /api/v1/meals/:id/status
+    participant M as meal.service
+    participant DB as PostgreSQL
+
+    U->>B: click "Cooked"
+    B->>R: { to: "cooked" }
+    R->>M: transitionMeal(userId, id, "cooked")
+    M->>DB: BEGIN
+    M->>DB: SELECT meal … FOR UPDATE
+    M->>M: canTransition(planned → cooked)?
+    M->>DB: recipe + lines, pantry rows FOR UPDATE
+    M->>M: planPantryDeductions(scaled lines, stock)
+    M->>DB: UPDATE pantry_items SET quantity = greatest(q − d, 0)
+    M->>DB: UPDATE meal SET status=cooked, pantry_deductions=[…]
+    M->>DB: COMMIT
+    R-->>B: 200 { meal }
+    B->>B: router.refresh()
+    Note over U,DB: "Undo cooked" (cooked → planned) adds each stored deduction back,<br/>recreating a pantry row if it was deleted meanwhile.

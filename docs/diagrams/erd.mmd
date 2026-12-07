@@ -1,0 +1,95 @@
+erDiagram
+    USERS ||--o{ SESSIONS : "signs in with"
+    USERS ||--o{ INGREDIENTS : "owns catalogue of"
+    USERS ||--o{ RECIPES : writes
+    USERS ||--o{ MEAL_ENTRIES : plans
+    USERS ||--o{ PANTRY_ITEMS : stocks
+    USERS ||--o{ SHOPPING_LISTS : builds
+    RECIPES ||--|{ RECIPE_INGREDIENTS : "is made of"
+    INGREDIENTS ||--o{ RECIPE_INGREDIENTS : "appears in"
+    RECIPES ||--o{ MEAL_ENTRIES : "is cooked as"
+    INGREDIENTS ||--o| PANTRY_ITEMS : "is stocked as"
+    SHOPPING_LISTS ||--o{ SHOPPING_LIST_ITEMS : contains
+    INGREDIENTS |o--o{ SHOPPING_LIST_ITEMS : "is bought as"
+
+    USERS {
+        uuid id PK
+        text email UK "lower-case"
+        text name
+        text password_hash "argon2id"
+        smallint household_size "1-20"
+        smallint week_starts_on "0 Sun, 1 Mon"
+        text time_zone "IANA"
+    }
+    SESSIONS {
+        uuid id PK
+        uuid user_id FK
+        text token_hash UK "SHA-256"
+        timestamptz expires_at
+    }
+    INGREDIENTS {
+        uuid id PK
+        uuid user_id FK
+        text name
+        text name_key "unique per user"
+        aisle aisle
+        boolean is_staple
+    }
+    RECIPES {
+        uuid id PK
+        uuid user_id FK
+        text title
+        smallint servings "1-50"
+        smallint prep_minutes
+        smallint cook_minutes
+        text_array tags
+        boolean is_favorite
+    }
+    RECIPE_INGREDIENTS {
+        uuid id PK
+        uuid recipe_id FK
+        uuid ingredient_id FK "deferred"
+        smallint position "unique per recipe"
+        numeric quantity "null = as needed"
+        unit unit
+        text note
+    }
+    MEAL_ENTRIES {
+        uuid id PK
+        uuid user_id FK
+        uuid recipe_id FK
+        date date
+        meal_slot slot
+        smallint servings
+        meal_status status
+        jsonb pantry_deductions
+        timestamptz cooked_at
+    }
+    PANTRY_ITEMS {
+        uuid id PK
+        uuid user_id FK
+        uuid ingredient_id FK "unique per user"
+        numeric quantity ">= 0"
+        unit unit
+        date best_before
+    }
+    SHOPPING_LISTS {
+        uuid id PK
+        uuid user_id FK
+        text name
+        date start_date
+        date end_date
+        list_status status
+        jsonb summary
+    }
+    SHOPPING_LIST_ITEMS {
+        uuid id PK
+        uuid list_id FK
+        uuid ingredient_id FK "nullable"
+        text name
+        aisle aisle
+        numeric quantity
+        unit unit
+        boolean checked
+        item_source source
+    }

@@ -1,0 +1,55 @@
+---
+config:
+  layout: elk
+---
+flowchart TB
+    cookIn(["Home cook"])
+
+    p1(("1 Authenticate"))
+    p2(("2 Manage<br/>recipes"))
+    p3(("3 Plan<br/>meals"))
+    p4(("4 Cook / skip<br/>/ undo"))
+    p5(("5 Manage<br/>pantry"))
+    p6(("6 Generate<br/>shopping list"))
+    p7(("7 Shop &amp;<br/>restock"))
+
+    d1[("D1 users, sessions")]
+    d2[("D2 recipes,<br/>recipe_ingredients")]
+    d3[("D3 ingredients")]
+    d4[("D4 meal_entries")]
+    d5[("D5 pantry_items")]
+    d6[("D6 shopping_lists,<br/>items")]
+
+    cookOut(["Home cook*"])
+
+    cookIn -- "email, password" --> p1
+    cookIn -- "recipe + lines" --> p2
+    cookIn -- "day, slot, servings" --> p3
+    cookIn -- "cooked / skipped" --> p4
+    cookIn -- "stock, best-before" --> p5
+    cookIn -- "date range" --> p6
+    cookIn -- "ticks, done" --> p7
+
+    p1 <-- "hashes" --> d1
+    p2 -- "recipe rows" --> d2
+    p2 -- "new names, aisle" --> d3
+    p3 -- "planned meal" --> d4
+    p4 <-- "status, deductions" --> d4
+    p4 <-- "deduct / restore" --> d5
+    p5 <-- "stock" --> d5
+    d4 -- "planned meals" --> p6
+    d2 -- "lines to scale" --> p6
+    d5 -- "stock" --> p6
+    p6 -- "list + summary" --> d6
+    p7 <-- "items" --> d6
+    p7 -- "bought amounts" --> d5
+
+    p1 -- "session cookie" --> cookOut
+    p6 -- "aisle-grouped list" --> cookOut
+
+    classDef ext fill:#fbe6df,stroke:#c2412a,color:#1f2420
+    classDef proc fill:#e2efe7,stroke:#2f6f4f,color:#1f2420
+    classDef store fill:#f3eee6,stroke:#8a8073,color:#1f2420
+    class cookIn,cookOut ext
+    class p1,p2,p3,p4,p5,p6,p7 proc
+    class d1,d2,d3,d4,d5,d6 store

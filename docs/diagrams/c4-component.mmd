@@ -1,0 +1,37 @@
+---
+config:
+  layout: elk
+---
+flowchart TB
+    browser["Web UI<br/>[client components]"]
+
+    subgraph server["Next.js server [container]"]
+        direction TB
+        proxy["<b>proxy.ts</b><br/>Optimistic redirect<br/>when no session cookie"]
+        pages["<b>Pages</b><br/>[Server Components]<br/>today · plan · recipes · pantry<br/>lists · settings"]
+        routes["<b>Route handlers</b><br/>/api/v1/**<br/>authedRoute / publicRoute wrapper:<br/>Origin check, zod, error mapping"]
+        auth["<b>Auth</b><br/>sessions · argon2id · rate limiter<br/>requireUser()"]
+        services["<b>Services</b><br/>recipe · ingredient · meal · pantry<br/>shopping · dashboard · auth"]
+        domain["<b>Domain</b> [pure TS]<br/>units · scaling · shopping plan<br/>pantry deductions · meal status · week"]
+        schemas["<b>Schemas</b> [zod]<br/>shared with the browser<br/>and the OpenAPI document"]
+        dbc["<b>DB client</b><br/>Drizzle + pg Pool"]
+    end
+    db[("PostgreSQL 16")]
+
+    browser -- "page request" --> proxy
+    proxy --> pages
+    browser -- "fetch JSON" --> routes
+    pages --> auth
+    routes --> auth
+    pages --> services
+    routes --> schemas
+    routes --> services
+    services --> domain
+    services --> dbc
+    dbc -- "SQL" --> db
+
+    classDef comp fill:#e2efe7,stroke:#2f6f4f,color:#1f2420
+    classDef ext fill:#f3eee6,stroke:#8a8073,color:#1f2420
+    class proxy,pages,routes,auth,services,domain,schemas,dbc comp
+    class browser,db ext
+    style server fill:#ffffff,stroke:#8a8073,stroke-dasharray: 5 5

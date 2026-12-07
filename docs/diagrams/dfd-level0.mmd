@@ -1,0 +1,13 @@
+flowchart LR
+    cook(["Home cook<br/>(browser)"])
+    client(["API client<br/>(script, curl)"])
+    system(("0<br/>Forkcast"))
+    cook -- "recipes, meal plans,<br/>pantry stock, ticks" --> system
+    system -- "weekly plan, scaled recipes,<br/>shopping lists, expiry alerts" --> cook
+    client -- "JSON requests +<br/>session cookie" --> system
+    system -- "JSON responses,<br/>OpenAPI document" --> client
+
+    classDef ext fill:#fbe6df,stroke:#c2412a,color:#1f2420
+    classDef proc fill:#e2efe7,stroke:#2f6f4f,color:#1f2420
+    class cook,client ext
+    class system proc

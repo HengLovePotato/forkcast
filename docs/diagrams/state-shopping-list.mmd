@@ -1,0 +1,8 @@
+stateDiagram-v2
+    direction LR
+    [*] --> active: generate from plan
+    active --> active: tick / untick, add, edit, remove items
+    active --> completed: done shopping<br/>checked items → pantry
+    completed --> [*]: delete
+    active --> [*]: delete
+    note right of completed: read-only (409 on changes)

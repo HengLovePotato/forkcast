@@ -1,0 +1,28 @@
+flowchart LR
+    user["Browser<br/>(desktop / phone)"]
+
+    subgraph host["Docker host — docker compose (project: forkcast)"]
+        direction LR
+        subgraph appc["container: app"]
+            app["node server.js<br/>Next.js standalone<br/>user: node · port 3000<br/>HEALTHCHECK /api/health"]
+        end
+        subgraph migc["container: migrate (one-shot)"]
+            mig["npm run db:migrate<br/>npm run db:seed (SEED_DEMO)"]
+        end
+        subgraph dbc["container: db"]
+            pg[("postgres:16-alpine<br/>port 5432")]
+        end
+        vol[("volume: db-data")]
+    end
+
+    user -- "HTTP :3000<br/>(HTTPS via a reverse proxy in production)" --> app
+    app -- "DATABASE_URL" --> pg
+    mig -- "DATABASE_URL" --> pg
+    pg --- vol
+    mig -. "service_completed_successfully" .-> app
+    pg -. "service_healthy" .-> mig
+
+    classDef box fill:#e2efe7,stroke:#2f6f4f,color:#1f2420
+    classDef data fill:#f3eee6,stroke:#8a8073,color:#1f2420
+    class app,mig box
+    class pg,vol data

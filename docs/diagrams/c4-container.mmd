@@ -1,0 +1,25 @@
+flowchart TB
+    cook["<b>Home cook</b><br/>[Person]"]
+    dev["<b>Developer / script</b><br/>[Person]"]
+
+    subgraph boundary["Forkcast [Software system]"]
+        direction TB
+        browser["<b>Web UI</b><br/>[React 19 client components]<br/>Forms, optimistic check-off,<br/>servings scaler"]
+        next["<b>Next.js 16 server</b><br/>[Node 22, App Router]<br/>Server-rendered pages + REST API<br/>/api/v1 (route handlers)"]
+        migrate["<b>Migrator / seeder</b><br/>[tsx, one-shot]<br/>Applies SQL migrations,<br/>seeds demo accounts"]
+        db[("<b>Database</b><br/>[PostgreSQL 16]<br/>Users, sessions, recipes, meals,<br/>pantry, shopping lists")]
+    end
+
+    cook -- "Uses [HTTPS]" --> browser
+    browser -- "Page requests + JSON fetch<br/>[HTTPS, cookie session]" --> next
+    dev -- "JSON [HTTPS]" --> next
+    next -- "SQL via Drizzle ORM<br/>[TCP 5432, pg pool]" --> db
+    migrate -- "DDL + seed<br/>[TCP 5432]" --> db
+
+    classDef person fill:#c2412a,stroke:#8f2e1d,color:#ffffff
+    classDef container fill:#2f6f4f,stroke:#1f4a35,color:#ffffff
+    classDef store fill:#3d6b8c,stroke:#2b4d66,color:#ffffff
+    class cook,dev person
+    class browser,next,migrate container
+    class db store
+    style boundary fill:#faf7f2,stroke:#8a8073,stroke-dasharray: 5 5,color:#1f2420

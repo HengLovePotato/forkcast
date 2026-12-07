@@ -1,0 +1,20 @@
+stateDiagram-v2
+    direction LR
+    [*] --> planned: POST /meals
+    planned --> cooked: cook (takes stock)
+    cooked --> planned: undo (puts stock back)
+    planned --> skipped: skip
+    skipped --> planned: restore
+    planned --> [*]: delete
+    skipped --> [*]: delete
+    cooked --> [*]: delete
+
+    note right of cooked
+        Cooking stores exactly what it took
+        from the pantry, so undo is exact.
+        Servings are locked while cooked.
+    end note
+    note left of planned
+        Only planned meals feed shopping lists.
+        Other moves answer 409 INVALID_TRANSITION.
+    end note

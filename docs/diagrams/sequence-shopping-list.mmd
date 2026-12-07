@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    actor U as Cook
+    participant B as Browser
+    participant R as POST /api/v1/shopping-lists
+    participant S as shopping.service
+    participant D as domain/shopping.ts
+    participant DB as PostgreSQL
+
+    U->>B: "Shopping list for this week"
+    B->>R: { startDate, endDate }
+    R->>R: authedRoute: session, Origin, listCreateSchema
+    R->>S: generateList(userId, range)
+    S->>DB: BEGIN
+    S->>DB: planned meals in range ⨝ recipes
+    S->>DB: recipe lines ⨝ ingredients (aisle, staple)
+    S->>S: scale each line: qty × meal.servings ÷ recipe.servings
+    S->>DB: pantry rows for those ingredients
+    S->>D: buildShoppingPlan(needs, pantry)
+    D->>D: skip staples
+    D->>D: group per ingredient + unit dimension, sum (convert when units differ)
+    D->>D: subtract compatible pantry stock
+    D->>D: round up to buyable amounts, sort by aisle
+    D-->>S: items, coveredByPantry, staplesSkipped
+    S->>DB: INSERT shopping_list (+ summary) and items
+    S->>DB: COMMIT
+    S-->>R: list with items
+    R-->>B: 201 { list }
+    B->>B: router.push(/lists/:id)
+    U->>B: tick items (optimistic)
+    B->>R: PATCH …/items/:itemId { checked: true }
+    U->>B: "Done shopping"
+    B->>R: POST …/complete
+    R->>S: completeList → add checked amounts to pantry, lock list
+    R-->>B: { restocked, notRestocked }

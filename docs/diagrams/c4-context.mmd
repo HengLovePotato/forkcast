@@ -1,0 +1,12 @@
+flowchart TB
+    cook["<b>Home cook</b><br/>[Person]<br/>Plans the week's meals,<br/>shops and cooks for a household"]
+    dev["<b>Developer / script</b><br/>[Person]<br/>Automates planning<br/>through the REST API"]
+    forkcast["<b>Forkcast</b><br/>[Software system]<br/>Recipes, weekly meal plan, pantry stock<br/>and shopping lists generated from the plan"]
+
+    cook -- "Uses<br/>[HTTPS, browser]" --> forkcast
+    dev -- "Calls /api/v1<br/>[HTTPS, JSON]" --> forkcast
+
+    classDef person fill:#c2412a,stroke:#8f2e1d,color:#ffffff
+    classDef system fill:#2f6f4f,stroke:#1f4a35,color:#ffffff
+    class cook,dev person
+    class forkcast system

@@ -1,0 +1,37 @@
+sequenceDiagram
+    autonumber
+    actor U as Cook
+    participant B as Browser
+    participant P as proxy.ts
+    participant R as POST /api/v1/auth/login
+    participant L as Rate limiter
+    participant A as auth.service
+    participant DB as PostgreSQL
+
+    U->>B: open /plan
+    B->>P: GET /plan (no fc_session cookie)
+    P-->>B: 307 → /login?next=/plan
+    U->>B: email + password
+    B->>B: validate with loginSchema (zod)
+    B->>R: { email, password }
+    R->>R: Origin == Host? zod parse
+    R->>L: hit(login:ip:email)
+    alt more than AUTH_RATE_LIMIT attempts in 15 min
+        L-->>R: retry after N s
+        R-->>B: 429 RATE_LIMITED + Retry-After
+    else allowed
+        R->>A: login(email, password)
+        A->>DB: SELECT user BY email
+        A->>A: argon2id verify (dummy hash if unknown email)
+        alt wrong password
+            A-->>R: AppError 401
+            R-->>B: 401 "Email or password is incorrect."
+        else ok
+            A->>A: token = 32 random bytes
+            A->>DB: INSERT session (sha256(token), expires_at)
+            A-->>R: user + token
+            R-->>B: 200 { user } + Set-Cookie fc_session (HttpOnly, SameSite=Lax)
+            B->>B: router.replace(next)
+        end
+    end
+    Note over B,DB: Later requests send the cookie. authedRoute looks up sha256(token),<br/>rejects expired sessions and re-issues the cookie when < half the TTL is left.
