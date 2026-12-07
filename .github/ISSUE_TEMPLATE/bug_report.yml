@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in Forkcast doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Sign in as demo@forkcast.app
+        2. Open the weekly plan
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v0.1.0
+  - type: dropdown
+    id: where
+    attributes:
+      label: How are you running it?
+      options: [docker compose, npm run dev, npm run start, other]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: shell
