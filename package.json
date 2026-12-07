@@ -6,7 +6,21 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/server/db/migrate.ts",
+    "db:seed": "tsx src/server/db/seed.ts",
+    "db:studio": "drizzle-kit studio",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:components": "vitest run --project components",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "openapi:export": "tsx scripts/export-openapi.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
@@ -40,5 +54,10 @@
     "typescript": "~5.9.3",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
+  },
+  "description": "Plan the week's meals, scale recipes to who's eating and get one pantry-aware shopping list.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
   }
 }
