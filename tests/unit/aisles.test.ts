@@ -18,6 +18,12 @@ describe('guessAisle', () => {
     ['Chickpeas', 'pantry'],
     ['Frozen peas', 'frozen'],
     ['Vanilla ice cream', 'frozen'],
+    ['Chia seeds', 'pantry'],
+    ['Roasted peanuts', 'pantry'],
+    ['Hummus', 'dairy_eggs'],
+    ['Ikan bilis', 'meat_seafood'],
+    ['Pandan leaves', 'produce'],
+    ['Kitchen paper', 'household'],
     ['Dragon fruit', 'other'],
   ])('%s → %s', (name, aisle) => {
     expect(guessAisle(name)).toBe(aisle);

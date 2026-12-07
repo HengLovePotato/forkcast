@@ -7,7 +7,6 @@ import {
   convert,
   dimensionKey,
   normalizeMetric,
-  roundTo,
 } from './units';
 
 /** One ingredient needed by one planned meal, already scaled to the meal's servings. */
@@ -149,13 +148,8 @@ export function buildShoppingPlan(needs: IngredientNeed[], pantry: PantryStock[]
       stock.quantity -= convert(used, g.sumUnit, stock.unit) ?? 0;
     }
     if (needed <= EPSILON) {
-      const shown = normalizeMetric(g.total, g.sumUnit);
-      covered.push({
-        ingredientId: g.ingredientId,
-        name: g.name,
-        quantity: roundTo(shown.quantity, 2),
-        unit: shown.unit,
-      });
+      const shown = roundForPurchase(g.total, g.sumUnit);
+      covered.push({ ingredientId: g.ingredientId, name: g.name, quantity: shown.quantity, unit: shown.unit });
       continue;
     }
     const buy = roundForPurchase(needed, g.sumUnit);

@@ -76,6 +76,14 @@ describe('buildShoppingPlan', () => {
     expect(plan.coveredByPantry).toEqual([{ ingredientId: 'milk', name: 'milk', quantity: 600, unit: 'ml' }]);
   });
 
+  it('rounds covered amounts like amounts to buy', () => {
+    const plan = buildShoppingPlan(
+      [need({ ingredientId: 'garlic', unit: 'clove', quantity: 10 / 3 })],
+      [{ ingredientId: 'garlic', quantity: 10, unit: 'clove' }],
+    );
+    expect(plan.coveredByPantry[0]).toMatchObject({ quantity: 4, unit: 'clove' });
+  });
+
   it('ignores pantry stock in an incompatible unit', () => {
     const plan = buildShoppingPlan(
       [need({ ingredientId: 'spinach', unit: 'g', quantity: 200 })],

@@ -74,17 +74,18 @@ const KEYWORDS: Array<[Aisle, string[]]> = [
       'fish',
       'squid',
       'anchov',
+      'ikan bilis',
       'turkey',
     ],
   ],
   [
     'dairy_eggs',
-    ['milk', 'egg', 'butter', 'cheese', 'yogurt', 'yoghurt', 'cream', 'feta', 'parmesan', 'mozzarella'],
+    ['milk', 'egg', 'butter', 'cheese', 'yogurt', 'yoghurt', 'cream', 'feta', 'parmesan', 'mozzarella', 'hummus', 'tofu'],
   ],
   ['bakery', ['bread', 'tortilla', 'wrap', 'pita', 'bun', 'bagel', 'baguette', 'naan']],
   ['frozen', ['peas', 'edamame']],
   ['drinks', ['juice', 'coffee', 'tea', 'soda', 'wine', 'beer', 'water']],
-  ['household', ['foil', 'paper towel', 'detergent', 'soap', 'baking paper']],
+  ['household', ['foil', 'paper towel', 'kitchen paper', 'kitchen roll', 'cling film', 'bin bag', 'detergent', 'soap', 'baking paper']],
   [
     'pantry',
     [
@@ -114,6 +115,12 @@ const KEYWORDS: Array<[Aisle, string[]]> = [
       'quinoa',
       'baking powder',
       'cornflour',
+      'seed',
+      'peanut',
+      'almond',
+      'cashew',
+      'walnut',
+      'raisin',
     ],
   ],
   [
@@ -162,6 +169,8 @@ const KEYWORDS: Array<[Aisle, string[]]> = [
       'bok choy',
       'bean sprout',
       'olive',
+      'pandan',
+      'leaves',
     ],
   ],
 ];
