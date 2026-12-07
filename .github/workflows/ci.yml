@@ -51,6 +51,8 @@ jobs:
         run: npm run typecheck
       - name: Check migrations match the schema
         run: npx drizzle-kit check && npx drizzle-kit generate --name ci-drift-check && git diff --exit-code -- drizzle
+      - name: Check docs/openapi.yaml is up to date
+        run: npm run openapi:export && git diff --exit-code -- docs/openapi.yaml
       - name: Migrate
         run: npm run db:migrate
       - name: Unit, integration and component tests
